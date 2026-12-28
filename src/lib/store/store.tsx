@@ -17,6 +17,11 @@ interface StoreValue {
   backend: "local" | "supabase";
   authed: boolean;
   email: string | null;
+  /** Opened from a password-reset email: ask for a new password before anything else. */
+  recovering: boolean;
+  finishRecovery: () => void;
+  /** An email link was opened after it expired or was already used. */
+  linkExpired: boolean;
   saving: boolean;
   /** Apply a pure change; it is diffed and persisted automatically. */
   commit: (fn: (db: DB) => DB) => void;
@@ -54,6 +59,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [auth, setAuth] = useState<AuthSession | null>(null);
+  const [recovering, setRecovering] = useState(false);
+  const [linkExpired, setLinkExpired] = useState(false);
   const [authChecked, setAuthChecked] = useState(!supabaseConfigured);
   const [pending, setPending] = useState(0);
   const [toasts, setToasts] = useState<StoreValue["toasts"]>([]);
@@ -120,13 +127,22 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // auth (Supabase only)
   useEffect(() => {
     if (!supabaseConfigured) return;
+    if (new URLSearchParams(window.location.hash.slice(1)).has("error_code")) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the address is only readable in the browser
+      setLinkExpired(true);
+      window.history.replaceState(null, "", window.location.pathname);
+    }
     supabase()
       .auth.getSession()
       .then(({ data }) => {
         setAuth(data.session);
         setAuthChecked(true);
       });
-    const { data } = supabase().auth.onAuthStateChange((_e, s) => setAuth(s));
+    const { data } = supabase().auth.onAuthStateChange((event, s) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      if (event === "SIGNED_OUT") setRecovering(false);
+      setAuth(s);
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -205,6 +221,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       backend: adapter.kind,
       authed,
       email: auth?.user.email ?? null,
+      recovering,
+      finishRecovery: () => setRecovering(false),
+      linkExpired,
       saving: pending > 0,
       commit,
       reload: load,
@@ -216,7 +235,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toast,
       toasts,
     }),
-    [db, ready, loadFailed, adapter.kind, authed, auth, pending, commit, load, toast, toasts],
+    [db, ready, loadFailed, adapter.kind, authed, auth, recovering, linkExpired, pending, commit, load, toast, toasts],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

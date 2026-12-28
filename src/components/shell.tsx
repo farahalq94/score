@@ -211,56 +211,21 @@ function Toasts() {
   );
 }
 
-function AuthScreen() {
-  const { t } = usePrefs();
-  const [mode, setMode] = useState<"in" | "up">("in");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    setMsg(null);
-    const auth = supabase().auth;
-    const { error, data } =
-      mode === "in" ? await auth.signInWithPassword({ email, password }) : await auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-    setBusy(false);
-    if (error) setMsg(error.message);
-    else if (mode === "up" && !data.session) setMsg(t("checkEmail"));
-  };
+function AuthFrame({ title, sub, onSubmit, children }: { title: string; sub: string; onSubmit: () => Promise<void>; children: React.ReactNode }) {
   return (
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden p-6">
       <div className="hero-glow" />
-      <form onSubmit={submit} className="glass relative w-full max-w-sm rounded-lg p-6 sm:p-8 anim-rise">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void onSubmit();
+        }}
+        className="glass relative w-full max-w-sm rounded-lg p-6 sm:p-8 anim-rise"
+      >
         <Logo />
-        <h1 className="t-h1 mt-8">{mode === "in" ? t("signIn") : t("signUp")}</h1>
-        <p className="text-ink-muted mb-6">{t("authSub")}</p>
-        <div className="flex flex-col gap-4">
-          <Field label={t("email")}>
-            {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
-          </Field>
-          <Field label={t("password")}>
-            {(id) => (
-              <Input
-                id={id}
-                type="password"
-                autoComplete={mode === "in" ? "current-password" : "new-password"}
-                minLength={6}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            )}
-          </Field>
-          {msg && <p className="t-caption text-ink-muted">{msg}</p>}
-          <Button type="submit" variant="primary" size="lg" disabled={busy}>
-            {mode === "in" ? t("signIn") : t("signUp")}
-          </Button>
-          <button type="button" className="t-label text-brand min-h-11" onClick={() => setMode(mode === "in" ? "up" : "in")}>
-            {mode === "in" ? t("noAccount") : t("haveAccount")}
-          </button>
-        </div>
+        <h1 className="t-h1 mt-8">{title}</h1>
+        <p className="text-ink-muted mb-6">{sub}</p>
+        <div className="flex flex-col gap-4">{children}</div>
         <div className="mt-4 border-t border-divider pt-4">
           <PrefToggles />
         </div>
@@ -269,9 +234,145 @@ function AuthScreen() {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const { authed, ready, loadFailed, retry } = useStore();
+function AuthMessage({ children }: { children: React.ReactNode }) {
+  return (
+    <p role="status" className="t-caption text-ink">
+      {children}
+    </p>
+  );
+}
+
+/** Supabase's messages are English only; translate the ones people actually meet here. */
+const AUTH_ERRORS: Record<string, Key> = {
+  invalid_credentials: "errCredentials",
+  email_not_confirmed: "checkEmail",
+  over_email_send_rate_limit: "errTooMany",
+  over_request_rate_limit: "errTooMany",
+  same_password: "errSamePassword",
+  weak_password: "errWeakPassword",
+};
+
+const authError = (e: { code?: string; message: string }, t: (k: Key) => string) => {
+  const key = e.code ? AUTH_ERRORS[e.code] : undefined;
+  return key ? t(key) : e.message;
+};
+
+function AuthScreen() {
   const { t } = usePrefs();
+  const { linkExpired } = useStore();
+  const [mode, setMode] = useState<"in" | "up" | "forgot">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const go = (next: typeof mode) => {
+    setMode(next);
+    setMsg(null);
+  };
+  const submit = async () => {
+    setBusy(true);
+    setMsg(null);
+    const auth = supabase().auth;
+    const back = window.location.origin;
+    if (mode === "forgot") {
+      const { error } = await auth.resetPasswordForEmail(email, { redirectTo: back });
+      setMsg(error ? authError(error, t) : t("resetSent"));
+    } else {
+      const { error, data } =
+        mode === "in"
+          ? await auth.signInWithPassword({ email, password })
+          : await auth.signUp({ email, password, options: { emailRedirectTo: back } });
+      if (error) setMsg(authError(error, t));
+      else if (mode === "up" && !data.session) setMsg(t("checkEmail"));
+    }
+    setBusy(false);
+  };
+  const title = { in: t("signIn"), up: t("signUp"), forgot: t("resetTitle") }[mode];
+  const link = "t-label text-brand min-h-11";
+  return (
+    <AuthFrame title={title} sub={mode === "forgot" ? t("resetSub") : t("authSub")} onSubmit={submit}>
+      <Field label={t("email")}>
+        {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+      </Field>
+      {mode !== "forgot" && (
+        <Field label={t("password")}>
+          {(id) => (
+            <Input
+              id={id}
+              type="password"
+              autoComplete={mode === "in" ? "current-password" : "new-password"}
+              minLength={6}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+        </Field>
+      )}
+      {(msg || linkExpired) && <AuthMessage>{msg ?? t("linkExpired")}</AuthMessage>}
+      <Button type="submit" variant="primary" size="lg" disabled={busy}>
+        {mode === "forgot" ? t("resetSend") : title}
+      </Button>
+      {mode === "forgot" ? (
+        <button type="button" className={link} onClick={() => go("in")}>
+          {t("backToSignIn")}
+        </button>
+      ) : (
+        <div className="flex flex-col">
+          {mode === "in" && (
+            <button type="button" className={link} onClick={() => go("forgot")}>
+              {t("forgotPassword")}
+            </button>
+          )}
+          <button type="button" className={link} onClick={() => go(mode === "in" ? "up" : "in")}>
+            {mode === "in" ? t("noAccount") : t("haveAccount")}
+          </button>
+        </div>
+      )}
+    </AuthFrame>
+  );
+}
+
+function NewPasswordScreen() {
+  const { t } = usePrefs();
+  const { finishRecovery, toast } = useStore();
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async () => {
+    setBusy(true);
+    setMsg(null);
+    const { error } = await supabase().auth.updateUser({ password });
+    setBusy(false);
+    if (error) return setMsg(authError(error, t));
+    toast(t("passwordSaved"));
+    finishRecovery();
+  };
+  return (
+    <AuthFrame title={t("newPasswordTitle")} sub={t("newPasswordSub")} onSubmit={submit}>
+      <Field label={t("newPassword")}>
+        {(id) => (
+          <Input id={id} type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+        )}
+      </Field>
+      {msg && <AuthMessage>{msg}</AuthMessage>}
+      <Button type="submit" variant="primary" size="lg" disabled={busy}>
+        {t("savePassword")}
+      </Button>
+    </AuthFrame>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { authed, ready, loadFailed, retry, recovering } = useStore();
+  const { t } = usePrefs();
+  if (recovering)
+    return (
+      <>
+        <NewPasswordScreen />
+        <Toasts />
+      </>
+    );
   if (supabaseConfigured && !authed)
     return (
       <>
