@@ -10,6 +10,12 @@ export const now = () => new Date().toISOString();
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 
 // --------------------------------------------------------------- games ----
+export function saveProfile(db: DB, input: { name?: string; avatar?: string | null }): DB {
+  const t = now();
+  const current = db.profiles[0] ?? { id: uid(), name: "", avatar: null, created_at: t, updated_at: t };
+  return { ...db, profiles: [{ ...current, ...input, updated_at: t }] };
+}
+
 export function ensureBuiltinGames(db: DB): DB {
   const missing = BUILTIN_GAMES.filter((b) => !db.games.some((g) => g.key === b.key));
   if (!missing.length) return db;

@@ -1,10 +1,9 @@
 "use client";
 
-import { Cloud, Database, Download, HardDrive, LogOut, Sparkles, Trash2 } from "lucide-react";
+import { Cloud, Database, Download, HardDrive, LogOut, Trash2 } from "lucide-react";
 import { InstallCard } from "@/components/pwa";
 import { Button, Card, PageHeader, SectionTitle, Segmented, useConfirm } from "@/components/ui";
 import { hasDemo, removeDemo } from "@/lib/actions";
-import { buildDemo } from "@/lib/demo";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 
@@ -78,16 +77,16 @@ export default function SettingsPage() {
         </div>
       </Card>
 
-      <Card>
-        <SectionTitle>{t("demoData")}</SectionTitle>
-        <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-brand-soft">
-            <Database className="size-5" />
-          </span>
-          <p className="text-ink-muted">{t("demoDataBody")}</p>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-2">
-          {demo ? (
+      {demo && (
+        <Card>
+          <SectionTitle>{t("demoData")}</SectionTitle>
+          <div className="flex items-start gap-3">
+            <span className="flex size-11 shrink-0 items-center justify-center rounded-md bg-brand-soft">
+              <Database className="size-5" />
+            </span>
+            <p className="text-ink-muted">{t("demoDataBody")}</p>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-2">
             <Button
               variant="danger"
               icon={<Trash2 className="size-4" />}
@@ -100,19 +99,9 @@ export default function SettingsPage() {
             >
               {t("removeDemo")}
             </Button>
-          ) : (
-            <Button
-              icon={<Sparkles className="size-4" />}
-              onClick={() => {
-                commit((d) => buildDemo(d, lang));
-                toast(t("demoLoaded"));
-              }}
-            >
-              {t("loadDemo")}
-            </Button>
-          )}
-        </div>
-      </Card>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

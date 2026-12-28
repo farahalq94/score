@@ -3,7 +3,6 @@
 import type { Session as AuthSession } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ensureBuiltinGames } from "../actions";
-import { buildDemo } from "../demo";
 import { emptyDB, TABLE_ORDER, type DB, type Op } from "../types";
 import { localAdapter, supabase, supabaseAdapter, supabaseConfigured, type Adapter } from "./adapters";
 import { PREF_LANG } from "./prefs";
@@ -114,11 +113,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const load = useCallback(async () => {
-    let loaded = await adapter.load();
-    const firstRun = loaded.games.length === 0 && loaded.players.length === 0;
-    const base = loaded;
-    const seedLang = localStorage.getItem(PREF_LANG) === "ar" ? "ar" : "en";
-    loaded = firstRun ? buildDemo(loaded, seedLang) : ensureBuiltinGames(loaded);
+    const base = await adapter.load();
+    const loaded = ensureBuiltinGames(base);
     dbRef.current = loaded;
     setDb(loaded);
     if (loaded !== base) persist(base, loaded);

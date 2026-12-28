@@ -18,25 +18,24 @@ npm run dev
 ```
 
 Open http://localhost:3000. With no Supabase keys the app runs in **local
-mode**: everything is saved in this browser (survives refreshes) and demo data
-is loaded on first run so you can try it straight away.
+mode**: everything is saved in this browser (survives refreshes).
 
 ## Switch on Supabase (sign-in + sync across devices)
 
 1. Create a project at supabase.com.
-2. In the SQL editor, run `supabase/migrations/0001_init.sql`.
+2. In the SQL editor, run the files in `supabase/migrations/` in order.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key.
 4. Restart `npm run dev`. You'll get a sign-in screen; each account's data is
    private (row level security on every table) and syncs live across devices.
    Everyone at the gathering can sign in to the same account on their phone.
 
-Demo data is loaded into a new, empty account the first time it signs in.
+New accounts start empty, with only the built-in games.
 
 ## What's inside
 
 | Area | Where |
 | --- | --- |
-| Database schema, RLS, realtime | `supabase/migrations/0001_init.sql` |
+| Database schema, RLS, realtime | `supabase/migrations/` |
 | Row types | `src/lib/types.ts` |
 | Built-in games & default rules | `src/lib/games.ts` |
 | Scoring engine (totals, placements, winners, end conditions) | `src/lib/scoring.ts` |
@@ -45,7 +44,6 @@ Demo data is loaded into a new, empty account the first time it signs in.
 | Store: diffs every change into row upserts/deletes | `src/lib/store/store.tsx` |
 | Local / Supabase adapters | `src/lib/store/adapters.ts` |
 | English / Arabic strings | `src/lib/i18n.ts` |
-| Demo data | `src/lib/demo.ts` |
 
 ### How data flows
 
@@ -84,8 +82,9 @@ team's result; head-to-head only counts opponents on the other team.
 
 Players who have played can only be archived, never deleted (the database
 enforces this with `on delete restrict`). Deleting a group keeps its games.
-Demo rows carry `is_demo = true` and are removed from **Settings › Demo data**;
-demo players you've since used in real games are archived instead.
+Early accounts were seeded with demo rows (`is_demo = true`). Where they still
+exist, **Settings › Demo data** removes them; demo players used in real games
+are archived instead.
 
 ## Adding a game
 
@@ -108,6 +107,6 @@ full screen and works offline. Settings › Install the app shows how on each de
 ## Hosting
 
 - Live: https://score-kohl-theta.vercel.app (pushes to `main` deploy automatically).
-- Database: Supabase project `score`. The schema is `supabase/migrations/0001_init.sql`.
+- Database: Supabase project `score`. The schema is in `supabase/migrations/`.
 - In Supabase › Authentication › URL Configuration, the Site URL must be the live address,
   or the links in confirmation emails won't open the app.

@@ -1,9 +1,18 @@
-// Row types mirror supabase/migrations/0001_init.sql one-to-one.
+// Row types mirror supabase/migrations one-to-one.
 
 export type ID = string;
 export type Outcome = "win" | "loss" | "draw";
 export type Mode = "individual" | "teams";
 export type Engine = "rounds" | "chess";
+
+/** The account owner's own name and photo (one row per account). */
+export interface Profile {
+  id: ID;
+  name: string;
+  avatar: string | null;
+  created_at: string;
+  updated_at: string;
+}
 
 export interface Player {
   id: ID;
@@ -140,6 +149,7 @@ export interface RoundScore {
 }
 
 export interface DB {
+  profiles: Profile[];
   players: Player[];
   groups: Group[];
   group_members: GroupMember[];
@@ -156,6 +166,7 @@ export type Row<T extends TableName> = DB[T][number];
 
 /** Tables in parent → child order (upserts go in this order, deletes reversed). */
 export const TABLE_ORDER: TableName[] = [
+  "profiles",
   "players",
   "groups",
   "group_members",
@@ -172,6 +183,7 @@ export type Op =
   | { type: "delete"; table: TableName; ids: ID[] };
 
 export const emptyDB = (): DB => ({
+  profiles: [],
   players: [],
   groups: [],
   group_members: [],

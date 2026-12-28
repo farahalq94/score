@@ -24,7 +24,7 @@ import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
 import { DominoGlyph } from "./bits";
-import { Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
+import { Avatar, Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
 
 const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
   { href: "/", key: "navHome", icon: House },
@@ -81,6 +81,27 @@ function PrefToggles() {
   );
 }
 
+function ProfileLink({ compact }: { compact?: boolean }) {
+  const { t } = usePrefs();
+  const { db, email } = useStore();
+  const active = usePathname() === "/profile";
+  const me = db.profiles[0];
+  return (
+    <Link
+      href="/profile"
+      aria-label={t("profileTitle")}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex min-h-11 min-w-11 items-center rounded-md transition-colors",
+        compact ? "justify-center" : cx("gap-3 px-3 py-1.5", active ? "bg-brand-soft" : "hover:bg-surface-200"),
+      )}
+    >
+      <Avatar player={{ name: me?.name || email || "", nickname: null, avatar: me?.avatar ?? null }} size={32} />
+      {!compact && <span className="min-w-0 truncate t-label">{me?.name || t("profileTitle")}</span>}
+    </Link>
+  );
+}
+
 function Sidebar() {
   const { t } = usePrefs();
   const { backend, saving } = useStore();
@@ -111,6 +132,7 @@ function Sidebar() {
         })}
       </nav>
       <div className="mt-auto flex flex-col gap-3">
+        <ProfileLink />
         <PrefToggles />
         <div className="flex items-center gap-2 px-3 t-caption text-ink-muted">
           {backend === "supabase" ? <Cloud className="size-4" /> : <HardDrive className="size-4" />}
@@ -131,14 +153,17 @@ function MobileBar() {
     <>
       <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-divider bg-surface-100/85 px-4 py-2.5 backdrop-blur-lg lg:hidden">
         <Logo />
-        <button
-          type="button"
-          onClick={() => setMore(true)}
-          className="flex size-11 items-center justify-center rounded-md hover:bg-surface-300"
-          aria-label={t("more")}
-        >
-          <Ellipsis className="size-6" />
-        </button>
+        <div className="flex items-center gap-1">
+          <ProfileLink compact />
+          <button
+            type="button"
+            onClick={() => setMore(true)}
+            className="flex size-11 items-center justify-center rounded-md hover:bg-surface-300"
+            aria-label={t("more")}
+          >
+            <Ellipsis className="size-6" />
+          </button>
+        </div>
       </header>
       <nav
         className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-divider bg-surface-200/92 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-lg lg:hidden"
