@@ -9,6 +9,7 @@ import { endReached, roundRows, summarize, type Entrant } from "@/lib/scoring";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import type { ID, Session } from "@/lib/types";
+import { celebrate } from "../celebration";
 import { Avatar, Button, Card, IconButton, Modal, cx, useConfirm } from "../ui";
 
 type Draft = Record<ID, string>;
@@ -66,7 +67,10 @@ export function RoundsPlay({ session }: { session: Session }) {
 
   const finish = (manualWinners?: ID[]) => {
     commit((d) => completeSession(d, session.id, { ...session.result, manualWinners }));
-    toast(t("saved"));
+    const won = sum.entrants.filter((e) => (manualWinners?.length ? manualWinners : leaders).includes(e.id));
+    if (won.length === 1 && sum.roundCount)
+      celebrate({ name: won[0].name, players: won[0].playerIds.map((id) => ({ name: players.get(id)?.name ?? "", avatar: players.get(id)?.avatar ?? null })) });
+    else toast(t("saved"));
     router.push(`/history/${session.id}`);
   };
 

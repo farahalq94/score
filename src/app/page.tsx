@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, Crown, Flame, Play, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Crown, Flame, Play, Plus, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GameEmblem, GameName, GameTile3D } from "@/components/bits";
@@ -223,6 +223,25 @@ export default function Dashboard() {
           </Link>
         </div>
       </section>
+
+      {data.latestWinners.length > 0 && (
+        <section className="grid gap-3 sm:grid-cols-2">
+          {([
+            ["/recap", Sparkles, "navRecap", "recapSub"],
+            ["/tournaments", Trophy, "navTournaments", "tournamentsSub"],
+          ] as const).map(([href, Icon, title, sub]) => (
+            <Link key={href} href={href} className="flex items-center gap-4 rounded-lg bg-surface-200 p-4 shadow-card transition-transform hover:-translate-y-0.5">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-brand-deep text-accent">
+                <Icon className="size-6" />
+              </span>
+              <span className="min-w-0">
+                <span className="block t-label">{t(title)}</span>
+                <span className="block t-caption text-ink-muted">{t(sub)}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
+      )}
 
       {/* Who's the champion? */}
       {data.champions.length > 0 && <section>

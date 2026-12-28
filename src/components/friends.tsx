@@ -8,7 +8,7 @@ import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import { Avatar, Button, Card, Input, Modal, SectionTitle, useConfirm } from "./ui";
 
-function Qr({ text, label }: { text: string; label: string }) {
+export function Qr({ text, label }: { text: string; label: string }) {
   const { path, n } = useMemo(() => {
     const qr = qrcode(0, "M");
     qr.addData(text);

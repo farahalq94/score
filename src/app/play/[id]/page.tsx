@@ -4,15 +4,18 @@ import { ArrowLeft } from "lucide-react";
 import { useParams } from "next/navigation";
 import { GameEmblem, GameTitle } from "@/components/bits";
 import { ChessPlay } from "@/components/play/chess-play";
+import { LiveShare } from "@/components/live";
+import { PlayTools } from "@/components/play/tools";
 import { RoundsPlay } from "@/components/play/rounds-play";
 import { Button, EmptyState } from "@/components/ui";
 import { roundsSettings } from "@/lib/games";
+import { entrantsFor } from "@/lib/scoring";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 
 export default function PlayPage() {
   const { id } = useParams<{ id: string }>();
-  const { db } = useStore();
+  const { db, backend } = useStore();
   const { t, fmtDate } = usePrefs();
   const session = db.sessions.find((s) => s.id === id);
   const game = session && db.games.find((g) => g.id === session.game_id);
@@ -51,6 +54,11 @@ export default function PlayPage() {
           </p>
         </div>
       </header>
+      {!done && (
+        <PlayTools entrants={entrantsFor(db, session)} chess={game.engine === "chess"}>
+          {backend === "supabase" && <LiveShare session={session} />}
+        </PlayTools>
+      )}
       {done && game.engine === "rounds" && (
         <p className="rounded-md bg-brand-soft px-4 py-3 t-label">{t("reopenBody")}</p>
       )}

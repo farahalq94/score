@@ -37,6 +37,19 @@ Every player in cloud mode is a real account with a profile (name, username,
 photo). Hosts add friends with an invite link or QR code (`/join`), or by asking
 an exact username; nobody is added until they accept. The database enforces it.
 
+### Live scoreboard
+
+A host can turn on a link for one game (`/live?code=…`). Anyone with it can watch
+and send reactions without an account. `live_game()` returns only that game's
+names, photos and scores; nicknames and notes stay private. Scores always come
+from the database, never from the broadcast channel.
+
+### Tournaments
+
+`tournaments.data` stores the entries and what happened in each match. The
+bracket, league table and champion are worked out from it (`src/lib/tournament.ts`),
+so correcting a game's score corrects the tournament too.
+
 ### Score Plus (paid games)
 
 Uno is free. Starting any other game needs a yearly pass once

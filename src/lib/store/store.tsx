@@ -17,6 +17,7 @@ interface StoreValue {
   backend: "local" | "supabase";
   authed: boolean;
   email: string | null;
+  userId: string | null;
   account: Account;
   /** Opened from a password-reset email: ask for a new password before anything else. */
   recovering: boolean;
@@ -229,6 +230,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       backend: adapter.kind,
       authed,
       email: auth?.user.email ?? null,
+      userId,
       account,
       recovering,
       finishRecovery: () => setRecovering(false),
@@ -245,7 +247,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toast,
       toasts,
     }),
-    [db, ready, loadFailed, adapter.kind, authed, auth, account, recovering, linkExpired, pending, commit, load, toast, toasts],
+    [db, ready, loadFailed, adapter.kind, authed, auth, userId, account, recovering, linkExpired, pending, commit, load, toast, toasts],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

@@ -65,7 +65,11 @@ export function addNamedGame(db: DB, name: string, kind: GameKind): { db: DB; id
 export function deleteGame(db: DB, id: ID): DB {
   const g = db.games.find((x) => x.id === id);
   if (!g || g.is_builtin || db.sessions.some((s) => s.game_id === id)) return db;
-  return { ...db, games: db.games.filter((x) => x.id !== id) };
+  return {
+    ...db,
+    games: db.games.filter((x) => x.id !== id),
+    tournaments: db.tournaments.map((t) => (t.game_id === id ? { ...t, game_id: null } : t)),
+  };
 }
 
 // ------------------------------------------------------------- players ----

@@ -9,6 +9,7 @@ import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import { headToHead } from "@/lib/stats";
 import type { Session, SessionResult } from "@/lib/types";
+import { celebrate } from "../celebration";
 import { Avatar, Button, Card, cx } from "../ui";
 
 export function ChessPlay({ session }: { session: Session }) {
@@ -33,7 +34,9 @@ export function ChessPlay({ session }: { session: Session }) {
     commit((d) =>
       done ? updateSession(d, session.id, { result: { ...session.result, chess: r } }) : completeSession(d, session.id, { chess: r }),
     );
-    toast(t("saved"));
+    const p = r === "white" ? white : r === "black" ? black : null;
+    if (p && !done) celebrate({ name: p.nickname || p.name, players: [p] });
+    else toast(t("saved"));
   };
 
   const side = (who: "white" | "black") => {

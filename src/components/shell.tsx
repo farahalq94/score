@@ -12,7 +12,9 @@ import {
   Moon,
   Plus,
   Settings,
+  Sparkles,
   Sun,
+  Trophy,
   User,
   Users,
 } from "lucide-react";
@@ -25,6 +27,7 @@ import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
 import { DominoGlyph } from "./bits";
+import { Celebration } from "./celebration";
 import { ProfileForm } from "./profile-form";
 import { Avatar, Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
 
@@ -35,6 +38,8 @@ const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: str
   { href: "/players", key: "navPlayers", icon: User },
   { href: "/groups", key: "navGroups", icon: Users },
   { href: "/games", key: "navGames", icon: Dices },
+  { href: "/tournaments", key: "navTournaments", icon: Trophy },
+  { href: "/recap", key: "navRecap", icon: Sparkles },
   { href: "/settings", key: "navSettings", icon: Settings },
 ];
 
@@ -434,6 +439,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [path, authed, ready, needsProfile, router]);
 
+  // the live scoreboard is for anyone with its link, signed in or not
+  if (path === "/live")
+    return (
+      <>
+        {children}
+        <Celebration />
+      </>
+    );
   if (recovering)
     return (
       <>
@@ -480,6 +493,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </main>
         </div>
       </div>
+      <Celebration />
       <Toasts />
     </ConfirmProvider>
   );

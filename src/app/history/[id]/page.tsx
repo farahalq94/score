@@ -1,10 +1,13 @@
 "use client";
 
-import { ArrowLeft, Crown, Loader2, Pencil, Play, Repeat, Share2, Trash2 } from "lucide-react";
+import { ArrowLeft, Crown, Image as ImageIcon, Loader2, Pencil, Play, Repeat, Share2, Trash2, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { GameEmblem, GameTitle } from "@/components/bits";
+import { ForfeitWheel } from "@/components/forfeit";
+import { NightPhoto } from "@/components/night-photo";
+import { ShareCard } from "@/components/share-card";
 import { Avatar, Button, Card, DemoTag, EmptyState, Field, Input, OutcomeBadge, RankBadge, SectionTitle, Textarea, cx, useConfirm } from "@/components/ui";
 import { deleteSession, rematch, renameTeam, updateSession } from "@/lib/actions";
 import { gameName, roundsSettings } from "@/lib/games";
@@ -23,8 +26,8 @@ export default function HistoryDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const plus = usePlus();
-  const { db, commit, toast } = useStore();
-  const { t, fmtDate, fmtNum, lang } = usePrefs();
+  const { db, commit, toast, backend } = useStore();
+  const { t, fmtDate, fmtNum, lang, rtl } = usePrefs();
   const confirm = useConfirm();
   const session = db.sessions.find((s) => s.id === id);
   const game = session && db.games.find((g) => g.id === session.game_id);
@@ -33,6 +36,8 @@ export default function HistoryDetail() {
   const [notes, setNotes] = useState(session?.notes ?? "");
   const [editingDate, setEditingDate] = useState(false);
   const [sharing, setSharing] = useState(false);
+  const [card, setCard] = useState(false);
+  const [wheel, setWheel] = useState(false);
   const pageRef = useRef<HTMLDivElement>(null);
 
   if (!session || !game || !sum)
@@ -81,6 +86,12 @@ export default function HistoryDetail() {
     });
     if (nid) router.push(`/play/${nid}`);
   };
+
+  const cup = db.tournaments.find((x) => Object.values(x.data.results).some((y) => y.sessionId === id));
+  // whoever came last; everyone who didn't win when places aren't clear
+  const lost = done && !isDraw ? ranked.filter((e) => !sum.winners.includes(e.id)) : [];
+  const worst = Math.max(...lost.map((e) => sum.placements[e.id] ?? 0));
+  const losers = lost.filter((e) => (sum.placements[e.id] ?? 0) === worst).map((e) => e.name);
 
   const outcomeOf = (pid: string) => sps.find((sp) => sp.player_id === pid)?.outcome ?? null;
 
@@ -132,6 +143,25 @@ export default function HistoryDetail() {
           )}
         </div>
       </section>
+
+      {done && (
+        <div className="no-print flex flex-wrap gap-2">
+          <Button variant="primary" icon={<ImageIcon className="size-4" />} onClick={() => setCard(true)}>
+            {t("winnerCard")}
+          </Button>
+          {losers.length > 0 && <Button onClick={() => setWheel(true)}>🎡 {t("forfeit")}</Button>}
+          {cup && (
+            <Button icon={<Trophy className="size-4" />} href={`/tournaments/${cup.id}`}>
+              {cup.name}
+            </Button>
+          )}
+        </div>
+      )}
+      {done && session.result.forfeit && losers.length > 0 && (
+        <p className="rounded-md bg-brand-soft px-4 py-3 t-label">
+          🎡 {losers.join(" · ")}: {session.result.forfeit}
+        </p>
+      )}
 
       {/* Meta */}
       <Card className="grid grid-cols-2 gap-4 sm:grid-cols-4">
@@ -263,6 +293,8 @@ export default function HistoryDetail() {
         </Card>
       )}
 
+      {backend === "supabase" && <NightPhoto sessionId={id} />}
+
       <Card className={notes.trim() ? undefined : "no-print"}>
         <Field label={t("notes")}>
           {(fid) => (
@@ -294,6 +326,31 @@ export default function HistoryDetail() {
           {t("delete")}
         </Button>
       </div>
+      {wheel && (
+        <ForfeitWheel
+          loser={losers.join(" · ")}
+          onClose={() => setWheel(false)}
+          onResult={(forfeit) => commit((d) => updateSession(d, id, { result: { ...session.result, forfeit } }))}
+        />
+      )}
+      {card && (
+        <ShareCard
+          title={t("winnerCard")}
+          fileName={`game-night-${session.started_at.slice(0, 10)}.png`}
+          onClose={() => setCard(false)}
+          spec={{
+            kicker: gameName(game, lang),
+            title: isDraw ? t("itsADraw") : winners.map((w) => w.name).join(" · "),
+            sub: isDraw ? winners.map((w) => w.name).join(" · ") : t("winsTheGame"),
+            big: chess || isDraw ? undefined : fmtNum(sum.totals[winners[0]?.id] ?? 0),
+            people: winners.flatMap((w) => w.playerIds.map((p) => ({ name: players.get(p)?.name ?? "", avatar: players.get(p)?.avatar ?? null }))),
+            crown: !isDraw,
+            rows: chess ? [] : ranked.filter((e) => isDraw || !sum.winners.includes(e.id)).map((e) => ({ label: `${sum.placements[e.id]}. ${e.name}`, value: fmtNum(sum.totals[e.id] ?? 0) })),
+            footer: `${fmtDate(session.started_at)} · Game Night`,
+            rtl,
+          }}
+        />
+      )}
     </div>
   );
 }

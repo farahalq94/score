@@ -8,13 +8,13 @@
  */
 const CACHE = `score-${new URL(self.location.href).searchParams.get("v") || "dev"}`;
 
-const PAGES = ["/", "/players", "/groups", "/games", "/play/new", "/history", "/leaderboards", "/settings", "/profile", "/plus", "/join"];
+const PAGES = ["/", "/players", "/groups", "/games", "/play/new", "/history", "/leaderboards", "/settings", "/profile", "/plus", "/join", "/live", "/tournaments", "/recap"];
 // Detail pages all share one document that only differs by the id in it. One is
 // saved with a stand-in id, which is swapped for the real one when offline, so
 // games and players created offline open too.
 const STAND_IN = "00000000-0000-4000-8000-000000000000";
-const DETAIL = /^\/(play|history|players|groups)\/([0-9a-fA-F-]{36})$/;
-const DETAIL_PAGES = ["play", "history", "players", "groups"].map((s) => `/${s}/${STAND_IN}`);
+const DETAIL = /^\/(play|history|players|groups|tournaments)\/([0-9a-fA-F-]{36})$/;
+const DETAIL_PAGES = ["play", "history", "players", "groups", "tournaments"].map((s) => `/${s}/${STAND_IN}`);
 const EXTRAS = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 const isAsset = (path) => path.startsWith("/_next/static/") || path.startsWith("/icons/") || EXTRAS.includes(path);

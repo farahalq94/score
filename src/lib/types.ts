@@ -92,6 +92,27 @@ export interface SessionResult {
   chess?: "white" | "black" | "draw";
   /** Manual override of the computed winner (team ids or player ids). */
   manualWinners?: ID[];
+  /** What the wheel told the loser to do. */
+  forfeit?: string;
+}
+
+export interface TournamentEntry {
+  id: string;
+  name: string;
+  playerIds: ID[]; // one player, or two for a pair
+}
+export interface Tournament {
+  id: ID;
+  name: string;
+  game_id: ID | null;
+  group_id: ID | null;
+  format: "knockout" | "league";
+  data: {
+    entries: TournamentEntry[]; // in draw order
+    results: Record<string, { sessionId?: ID; winner?: ID | "draw" }>;
+  };
+  created_at: string;
+  updated_at: string;
 }
 
 export interface Session {
@@ -165,6 +186,7 @@ export interface DB {
   session_players: SessionPlayer[];
   rounds: Round[];
   round_scores: RoundScore[];
+  tournaments: Tournament[];
 }
 
 export type TableName = keyof DB;
@@ -182,6 +204,7 @@ export const TABLE_ORDER: TableName[] = [
   "session_players",
   "rounds",
   "round_scores",
+  "tournaments",
 ];
 
 export type Op =
@@ -199,4 +222,5 @@ export const emptyDB = (): DB => ({
   session_players: [],
   rounds: [],
   round_scores: [],
+  tournaments: [],
 });
