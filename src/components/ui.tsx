@@ -2,6 +2,7 @@
 
 import { Check, X } from "lucide-react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { usePrefs } from "@/lib/store/prefs";
 import type { Outcome, Player } from "@/lib/types";
@@ -442,7 +443,8 @@ export function Modal({
     };
   }, [open, onClose]);
   if (!open) return null;
-  return (
+  // in <body>, so animated or sticky parts of a page can never cover it
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm anim-pop" onClick={onClose} />
       <div
@@ -462,7 +464,8 @@ export function Modal({
         <div className="overflow-y-auto px-5 py-5">{children}</div>
         {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-divider px-5 py-3 pb-[max(12px,env(safe-area-inset-bottom))]">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

@@ -1,67 +1,69 @@
 @import "tailwindcss";
 
 /* ---------------------------------------------------------------------------
-   Tally design system tokens (dark is the primary theme).
+   Tally design system tokens, recoloured to burgundy (dark is the primary theme).
    Source: the "Tally" design system — tokens.css generated from tokens.json.
    --------------------------------------------------------------------------- */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
 [data-theme="dark"] {
-  --surface-100: #0e0b16;
-  --surface-200: #17122a;
-  --surface-300: #221a3a;
+  --surface-100: #130a0d;
+  --surface-200: #211217;
+  --surface-300: #301a21;
   --glass: rgba(244, 240, 232, 0.06);
-  --border: #6f6590;
+  --border: #94666f;
   --divider: rgba(244, 240, 232, 0.12);
   --ink: #f4f0e8;
-  --ink-muted: #aea6c3;
-  --brand: #a58bf5;
-  --brand-hover: #bba6f8;
-  --brand-deep: #3a1f8a;
-  --on-brand: #0e0b16;
+  --ink-muted: #c6abb1;
+  --brand: #a32642;
+  --brand-text: #f29aab;
+  --brand-hover: #b8304f;
+  --brand-deep: #6b1228;
+  --on-brand: #fff7f5;
   --on-brand-deep: #f4f0e8;
-  --brand-soft: #2a1f4d;
-  --glow-lilac: #e7b6dc;
-  --glow-periwinkle: #8b8ff0;
+  --brand-soft: #471a27;
+  --glow-lilac: #d98a6f;
+  --glow-periwinkle: #b3304f;
   --accent: #ecc77a;
-  --accent-ink: #15111f;
+  --accent-ink: #1f1014;
   --positive: #84d4c9;
   /* lightened from #d8334f so small text stays 4.5:1 (as the system's token note suggests) */
-  --negative: #f0607a;
-  --focus: #d0b8ff;
+  --negative: #ff8062;
+  --focus: #ffb3c0;
   --shadow-card: inset 0 1px 0 rgba(244, 240, 232, 0.06), 0 12px 32px rgba(0, 0, 0, 0.45);
   --shadow-raised: 0 24px 64px rgba(0, 0, 0, 0.6);
-  --shadow-glow: 0 0 80px rgba(165, 139, 245, 0.35);
+  --shadow-glow: 0 0 80px rgba(179, 48, 79, 0.4);
   color-scheme: dark;
 }
 
 [data-theme="light"] {
-  --surface-100: #f4f1f8;
+  --surface-100: #faf4f3;
   --surface-200: #ffffff;
-  --surface-300: #ebe6f4;
+  --surface-300: #f3e6e7;
   --glass: rgba(255, 255, 255, 0.72);
-  --border: #8a82a3;
-  --divider: rgba(21, 17, 31, 0.1);
-  --ink: #15111f;
-  --ink-muted: #5b5470;
-  --brand: #4a1d96;
-  --brand-hover: #3b1478;
-  --brand-deep: #3a1f8a;
+  --border: #a07f87;
+  --divider: rgba(31, 16, 20, 0.1);
+  --ink: #1f1014;
+  --ink-muted: #6b5057;
+  --brand: #7a1530;
+  --brand-text: #7a1530;
+  --brand-hover: #5f0f25;
+  --brand-deep: #6b1228;
   --on-brand: #ffffff;
   --on-brand-deep: #f4f0e8;
-  --brand-soft: #ece4fb;
-  --glow-lilac: #e7b6dc;
-  --glow-periwinkle: #8b8ff0;
+  --brand-soft: #f8e1e6;
+  --glow-lilac: #e9a48c;
+  --glow-periwinkle: #d0647d;
   --accent: #d9a43a;
-  --accent-ink: #15111f;
+  --accent-ink: #1f1014;
   /* darkened from #0b877b so small text stays 4.5:1 (as the system's token note suggests) */
   --positive: #08705f;
   --negative: #b43d0a;
-  --focus: #7c4dff;
-  --shadow-card: 0 1px 2px rgba(21, 17, 31, 0.06), 0 12px 32px rgba(58, 31, 138, 0.1);
-  --shadow-raised: 0 24px 64px rgba(58, 31, 138, 0.18);
-  --shadow-glow: 0 0 80px rgba(74, 29, 150, 0.22);
+  --focus: #b3304f;
+  --shadow-card: 0 1px 2px rgba(31, 16, 20, 0.06), 0 12px 32px rgba(107, 18, 40, 0.1);
+  --shadow-raised: 0 24px 64px rgba(107, 18, 40, 0.18);
+  --shadow-glow: 0 0 80px rgba(122, 21, 48, 0.2);
   color-scheme: light;
 }
 
@@ -75,6 +77,8 @@
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
   --color-brand: var(--brand);
+  /* burgundy is too dark for small text on dark surfaces, so text gets its own shade */
+  --text-color-brand: var(--brand-text);
   --color-brand-hover: var(--brand-hover);
   --color-brand-deep: var(--brand-deep);
   --color-on-brand: var(--on-brand);
@@ -328,7 +332,7 @@ html[lang="ar"] .t-h1 {
 }
 .tile3d__shadow {
   inset: 12% 8% -6%;
-  background: rgb(10 6 30 / 0.35);
+  background: rgb(30 6 12 / 0.35);
   filter: blur(7px);
   transform: translateZ(calc(var(--depth) * -1 - 6px)) translateY(4px);
 }
@@ -356,7 +360,7 @@ html[lang="ar"] .t-h1 {
   filter: blur(1px);
   transform: translateZ(0.5px) translateY(1.5px);
 }
-.tile3d--deep { --tile-face: linear-gradient(150deg, color-mix(in srgb, var(--brand-deep) 72%, #b9a3ff), var(--brand-deep)); --tile-side: color-mix(in srgb, var(--brand-deep) 70%, black); --tile-ink: var(--on-brand-deep); }
+.tile3d--deep { --tile-face: linear-gradient(150deg, color-mix(in srgb, var(--brand-deep) 72%, #f0a3b2), var(--brand-deep)); --tile-side: color-mix(in srgb, var(--brand-deep) 70%, black); --tile-ink: var(--on-brand-deep); }
 .tile3d--soft { --tile-face: linear-gradient(150deg, var(--surface-100), var(--brand-soft)); --tile-side: color-mix(in srgb, var(--brand-soft) 70%, var(--brand)); --tile-ink: var(--ink); }
 .tile3d--muted { --tile-face: linear-gradient(150deg, var(--surface-100), var(--surface-300)); --tile-side: color-mix(in srgb, var(--surface-300) 75%, var(--ink)); --tile-ink: var(--ink); }
 .tile3d--glass { --tile-face: linear-gradient(150deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.08)); --tile-side: rgb(255 255 255 / 0.14); --tile-ink: currentColor; }

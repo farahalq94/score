@@ -134,12 +134,12 @@ export function gameName(g: Pick<Game, "name_en" | "name_ar"> | undefined, lang:
  */
 export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset: Partial<RoundsSettings> }> = {
   trivia: { icon: "question", color: "#2f63c9", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [100, 200, 300, 400, 500, 600] } },
-  cards: { icon: "cards", color: "#7440d6", preset: { maxPlayers: 10 } },
-  board: { icon: "dice", color: "#3a1f8a", preset: {} },
+  cards: { icon: "cards", color: "#8c1c3a", preset: { maxPlayers: 10 } },
+  board: { icon: "dice", color: "#6b4226", preset: {} },
   party: { icon: "party", color: "#b83272", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3, 5, 10] } },
   sports: { icon: "ball", color: "#08705f", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3] } },
   video: { icon: "gamepad", color: "#a84a12", preset: { quickScores: [1, 3, 5, 10] } },
-  other: { icon: "star", color: "#5b5470", preset: { maxPlayers: 20 } },
+  other: { icon: "star", color: "#6b5b5f", preset: { maxPlayers: 20 } },
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 

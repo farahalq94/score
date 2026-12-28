@@ -9,6 +9,7 @@ export type Engine = "rounds" | "chess";
 export interface Profile {
   id: ID;
   name: string;
+  username?: string | null;
   avatar: string | null;
   created_at: string;
   updated_at: string;
@@ -16,6 +17,8 @@ export interface Profile {
 
 export interface Player {
   id: ID;
+  /** The account this player signed up with; its profile sets the name and photo. */
+  account_id?: ID | null;
   name: string;
   nickname: string | null;
   avatar: string | null;

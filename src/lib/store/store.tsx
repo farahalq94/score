@@ -4,6 +4,7 @@ import type { Session as AuthSession } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ensureBuiltinGames } from "../actions";
 import { emptyDB, TABLE_ORDER, type DB, type Op } from "../types";
+import { loadAccount, noAccount, type Account } from "./account";
 import { localAdapter, supabase, supabaseAdapter, supabaseConfigured, type Adapter } from "./adapters";
 import { PREF_LANG } from "./prefs";
 
@@ -16,6 +17,7 @@ interface StoreValue {
   backend: "local" | "supabase";
   authed: boolean;
   email: string | null;
+  account: Account;
   /** Opened from a password-reset email: ask for a new password before anything else. */
   recovering: boolean;
   finishRecovery: () => void;
@@ -54,6 +56,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const adapter: Adapter = supabaseConfigured ? supabaseAdapter : localAdapter;
   const [db, setDb] = useState<DB>(emptyDB);
   const dbRef = useRef<DB>(db);
+  const [account, setAccount] = useState<Account>(noAccount);
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -84,7 +87,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         .then(() => adapter.apply(ops, next))
         .catch(async (e) => {
           console.error(e);
-          toast(localStorage.getItem(PREF_LANG) === "ar" ? "ما قدرنا نحفظ — تأكد من الاتصال." : "Couldn't save — please check your connection.", "error");
+          const ar = localStorage.getItem(PREF_LANG) === "ar";
+          const why = String((e as { message?: string })?.message);
+          toast(
+            why.includes("SCORE_PLUS_REQUIRED")
+              ? ar ? "هذي اللعبة تحتاج Score Plus." : "This game needs Score Plus."
+              : ar ? "ما قدرنا نحفظ — تأكد من الاتصال." : "Couldn't save — please check your connection.",
+            "error",
+          );
           try {
             const fresh = await adapter.load();
             dbRef.current = fresh;
@@ -113,7 +123,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const load = useCallback(async () => {
-    const base = await adapter.load();
+    const [base, acc] = await Promise.all([adapter.load(), adapter.kind === "supabase" ? loadAccount() : noAccount]);
+    setAccount(acc);
     const loaded = ensureBuiltinGames(base);
     dbRef.current = loaded;
     setDb(loaded);
@@ -182,8 +193,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       if (busy()) return schedule();
       const before = dbRef.current;
       try {
-        const fresh = await adapter.load();
+        const [fresh, acc] = await Promise.all([adapter.load(), loadAccount()]);
         if (!alive) return;
+        setAccount(acc);
         if (busy() || dbRef.current !== before) return schedule(); // edited while loading
         dbRef.current = fresh;
         setDb(fresh);
@@ -217,6 +229,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       backend: adapter.kind,
       authed,
       email: auth?.user.email ?? null,
+      account,
       recovering,
       finishRecovery: () => setRecovering(false),
       linkExpired,
@@ -227,11 +240,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         if (supabaseConfigured) await supabase().auth.signOut();
         dbRef.current = emptyDB();
         setDb(emptyDB());
+        setAccount(noAccount);
       },
       toast,
       toasts,
     }),
-    [db, ready, loadFailed, adapter.kind, authed, auth, recovering, linkExpired, pending, commit, load, toast, toasts],
+    [db, ready, loadFailed, adapter.kind, authed, auth, account, recovering, linkExpired, pending, commit, load, toast, toasts],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

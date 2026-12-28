@@ -30,10 +30,12 @@ export function PlayerForm({
   const [groups, setGroups] = useState<ID[]>(initialGroups);
   const [error, setError] = useState<string | null>(null);
 
+  const linked = Boolean(player?.account_id); // name and photo come from their own profile
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return setError(t("nameRequired"));
-    if (findDuplicatePlayer(db, name, nickname || null, player?.id)) return setError(t("duplicatePlayer"));
+    if (!linked && findDuplicatePlayer(db, name, nickname || null, player?.id)) return setError(t("duplicatePlayer"));
     let newId = player?.id ?? "";
     commit((d) => {
       const r = savePlayer(d, { id: player?.id, name, nickname, avatar, groupIds: groups });
@@ -64,22 +66,24 @@ export function PlayerForm({
       <form id="player-form" onSubmit={submit} className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
           <Avatar player={{ name: name || "?", nickname, avatar }} size={72} />
-          <PhotoPicker value={avatar} onChange={setAvatar} />
+          {linked ? <p className="t-caption text-ink-muted">{t("linkedPlayer", { n: player!.name })}</p> : <PhotoPicker value={avatar} onChange={setAvatar} />}
         </div>
-        <Field label={t("name")} error={error}>
-          {(id) => (
-            <Input
-              id={id}
-              value={name}
-              autoComplete="off"
-              onChange={(e) => {
-                setName(e.target.value);
-                setError(null);
-              }}
-              required
-            />
-          )}
-        </Field>
+        {!linked && (
+          <Field label={t("name")} error={error}>
+            {(id) => (
+              <Input
+                id={id}
+                value={name}
+                autoComplete="off"
+                onChange={(e) => {
+                  setName(e.target.value);
+                  setError(null);
+                }}
+                required
+              />
+            )}
+          </Field>
+        )}
         <Field label={`${t("nickname")} (${t("optional")})`}>
           {(id) => <Input id={id} value={nickname} autoComplete="off" onChange={(e) => setNickname(e.target.value)} />}
         </Field>

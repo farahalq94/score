@@ -4,6 +4,7 @@ import { ArrowUpRight, Check, Crown, Flame, Play, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GameEmblem, GameName, GameTile3D } from "@/components/bits";
+import { FriendRequests } from "@/components/friends";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
 import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
@@ -124,6 +125,8 @@ export default function Dashboard() {
           ))}
         </div>}
       </section>
+
+      <FriendRequests />
 
       {fresh && data.unfinished.length === 0 && (
         <section>

@@ -17,13 +17,15 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { pendingInvite } from "@/lib/store/account";
 import { supabase } from "@/lib/store/adapters";
 import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
 import { DominoGlyph } from "./bits";
+import { ProfileForm } from "./profile-form";
 import { Avatar, Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
 
 const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
@@ -285,7 +287,8 @@ const authError = (e: { code?: string; message: string }, t: (k: Key) => string)
 function AuthScreen() {
   const { t } = usePrefs();
   const { linkExpired } = useStore();
-  const [mode, setMode] = useState<"in" | "up" | "forgot">("in");
+  const invited = usePathname() === "/join";
+  const [mode, setMode] = useState<"in" | "up" | "forgot">(invited ? "up" : "in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -306,7 +309,7 @@ function AuthScreen() {
       const { error, data } =
         mode === "in"
           ? await auth.signInWithPassword({ email, password })
-          : await auth.signUp({ email, password, options: { emailRedirectTo: back } });
+          : await auth.signUp({ email, password, options: { emailRedirectTo: invited ? window.location.href : back } });
       if (error) setMsg(authError(error, t));
       else if (mode === "up" && !data.session) setMsg(t("checkEmail"));
     }
@@ -315,7 +318,7 @@ function AuthScreen() {
   const title = { in: t("signIn"), up: t("signUp"), forgot: t("resetTitle") }[mode];
   const link = "t-label text-brand min-h-11";
   return (
-    <AuthFrame title={title} sub={mode === "forgot" ? t("resetSub") : t("authSub")} onSubmit={submit}>
+    <AuthFrame title={title} sub={t(mode === "forgot" ? "resetSub" : invited ? "invitedAuth" : "authSub")} onSubmit={submit}>
       <Field label={t("email")}>
         {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
       </Field>
@@ -388,9 +391,49 @@ function NewPasswordScreen() {
   );
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
-  const { authed, ready, loadFailed, retry, recovering } = useStore();
+/** Every account needs a name and username before it can be added to games. */
+function ProfileSetup() {
+  const { signOut } = useStore();
   const { t } = usePrefs();
+  return (
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4 sm:p-6">
+      <div className="hero-glow" />
+      <div className="relative w-full max-w-md rounded-lg border border-divider bg-surface-200 p-6 shadow-raised anim-rise sm:p-8">
+        <Logo />
+        <h1 className="t-h1 mt-6">{t("setupTitle")}</h1>
+        <p className="mb-6 text-ink-muted">{t("setupSub")}</p>
+        <ProfileForm submitLabel={t("next")} />
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-divider pt-4">
+          <PrefToggles />
+          <Button size="sm" variant="ghost" onClick={signOut}>
+            {t("signOut")}
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { authed, ready, loadFailed, retry, recovering, db } = useStore();
+  const { t } = usePrefs();
+  const path = usePathname();
+  const router = useRouter();
+  const me = db.profiles[0];
+  const needsProfile = supabaseConfigured && authed && ready && !loadFailed && !(me?.name && me.username);
+
+  // An invite survives signing up and confirming the email, even in another tab.
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    if (path === "/join") {
+      const code = new URLSearchParams(window.location.search).get("code");
+      if (code) pendingInvite.set(code);
+    } else if (authed && ready && !needsProfile) {
+      const code = pendingInvite.get();
+      if (code) router.replace(`/join?code=${encodeURIComponent(code)}`);
+    }
+  }, [path, authed, ready, needsProfile, router]);
+
   if (recovering)
     return (
       <>
@@ -402,6 +445,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     return (
       <>
         <AuthScreen />
+        <Toasts />
+      </>
+    );
+  if (needsProfile)
+    return (
+      <>
+        <ProfileSetup />
         <Toasts />
       </>
     );

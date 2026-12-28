@@ -9,6 +9,7 @@ import { Avatar, Button, Card, DemoTag, EmptyState, Field, Input, OutcomeBadge, 
 import { deleteSession, rematch, renameTeam, updateSession } from "@/lib/actions";
 import { gameName, roundsSettings } from "@/lib/games";
 import { roundRows, summarize } from "@/lib/scoring";
+import { usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { sharePdf } from "@/lib/share-pdf";
 import { useStore } from "@/lib/store/store";
@@ -21,6 +22,7 @@ const toLocalInput = (iso: string) => {
 export default function HistoryDetail() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const plus = usePlus();
   const { db, commit, toast } = useStore();
   const { t, fmtDate, fmtNum, lang } = usePrefs();
   const confirm = useConfirm();
@@ -69,6 +71,7 @@ export default function HistoryDetail() {
     }
   };
   const onRematch = () => {
+    if (plus.isLocked(db.games.find((g) => g.id === db.sessions.find((s) => s.id === id)?.game_id))) return router.push("/plus");
     let nid = "";
     commit((d) => {
       const res = rematch(d, id);

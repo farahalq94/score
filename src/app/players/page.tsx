@@ -3,6 +3,7 @@
 import { Search, UserPlus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { AddFriend, FriendRequests } from "@/components/friends";
 import { PlayerForm } from "@/components/player-form";
 import { Avatar, Button, Chip, DemoTag, EmptyState, Input, PageHeader, Switch, WL, cx } from "@/components/ui";
 import { usePrefs } from "@/lib/store/prefs";
@@ -11,7 +12,7 @@ import { computeStats, leaderboard, pct } from "@/lib/stats";
 import type { ID } from "@/lib/types";
 
 export default function PlayersPage() {
-  const { db } = useStore();
+  const { db, backend } = useStore();
   const { t, fmtDate } = usePrefs();
   const [q, setQ] = useState("");
   const [group, setGroup] = useState<ID | "">("");
@@ -48,6 +49,9 @@ export default function PlayersPage() {
           </Button>
         }
       />
+      <div className="mb-6 empty:hidden">
+        <FriendRequests />
+      </div>
       <div className="mb-6 flex flex-col gap-3">
         <div className="relative">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
@@ -116,7 +120,8 @@ export default function PlayersPage() {
           })}
         </ul>
       )}
-      {adding && <PlayerForm open onClose={() => setAdding(false)} defaultGroups={group ? [group] : []} />}
+      {adding && backend === "supabase" && <AddFriend onClose={() => setAdding(false)} />}
+      {adding && backend === "local" && <PlayerForm open onClose={() => setAdding(false)} defaultGroups={group ? [group] : []} />}
     </>
   );
 }

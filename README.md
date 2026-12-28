@@ -31,6 +31,26 @@ mode**: everything is saved in this browser (survives refreshes).
 
 New accounts start empty, with only the built-in games.
 
+### Players are accounts
+
+Every player in cloud mode is a real account with a profile (name, username,
+photo). Hosts add friends with an invite link or QR code (`/join`), or by asking
+an exact username; nobody is added until they accept. The database enforces it.
+
+### Score Plus (paid games)
+
+Uno is free. Starting any other game needs a yearly pass once
+`plus_config.plus_required` is `true`; friends of the host play free. Payments go
+through Tap in the Edge Function `supabase/functions/plus`, which needs one
+secret, `TAP_SECRET_KEY` (Supabase › Edge Functions › Secrets). To go live:
+
+1. Add Tap's **test** key, set `plus_required = true` and buy a pass with a test card.
+2. Replace it with the **live** key and set `accept_test = false`, which also
+   stops passes bought with test cards from counting.
+
+Deploy the function with JWT verification off: it checks the signed-in user
+itself, and Tap's webhook has no user.
+
 ## What's inside
 
 | Area | Where |

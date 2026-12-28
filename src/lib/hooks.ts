@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { summarize, type SessionSummary } from "./scoring";
 import { useStore } from "./store/store";
 import type { DB, ID } from "./types";
@@ -46,4 +46,14 @@ export function useLookups() {
     }),
     [db],
   );
+}
+
+/** Score Plus: which games the signed-in account may start. */
+export function usePlus() {
+  const { account } = useStore();
+  const [now] = useState(() => Date.now());
+  const plus = account.plus;
+  const active = !!plus.expiresAt && Date.parse(plus.expiresAt) > now;
+  const locked = plus.required && !active;
+  return { ...plus, active, locked, isLocked: (game: { key: string } | undefined) => locked && game?.key !== "uno" };
 }

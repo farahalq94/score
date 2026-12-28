@@ -4,6 +4,7 @@ import { Check, Equal, Repeat } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { completeSession, rematch, updateSession } from "@/lib/actions";
+import { usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import { headToHead } from "@/lib/stats";
@@ -14,6 +15,7 @@ export function ChessPlay({ session }: { session: Session }) {
   const { db, commit, toast } = useStore();
   const { t } = usePrefs();
   const router = useRouter();
+  const plus = usePlus();
   const sps = db.session_players.filter((sp) => sp.session_id === session.id);
   const whiteId = sps.find((sp) => sp.side === "white")?.player_id;
   const blackId = sps.find((sp) => sp.side === "black")?.player_id;
@@ -125,6 +127,7 @@ export function ChessPlay({ session }: { session: Session }) {
             size="lg"
             icon={<Repeat className="size-5" />}
             onClick={() => {
+              if (plus.locked) return router.push("/plus");
               let id = "";
               commit((d) => {
                 const r = rematch(d, session.id);

@@ -3,11 +3,13 @@
 import { ArrowLeft, ArrowRight, Check, Crown, Plus, Search, Shuffle, Users, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { GameEmblem, GroupBadge, KindPicker } from "@/components/bits";
+import { GameEmblem, GroupBadge, KindPicker, PlusTag } from "@/components/bits";
+import { AddFriend } from "@/components/friends";
 import { RulesEditor } from "@/components/rules-editor";
 import { Avatar, Button, Card, Field, Input, Loader, PageHeader, Segmented, Switch, cx } from "@/components/ui";
 import { addNamedGame, createSession, findDuplicatePlayer, saveGroup, savePlayer, setPlayerGroups } from "@/lib/actions";
 import { findGameByName, gameKind, gameName, nameKey, noteText, roundsSettings } from "@/lib/games";
+import { usePlus } from "@/lib/hooks";
 import type { Key } from "@/lib/i18n";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
@@ -56,7 +58,14 @@ function Wizard() {
   const [step, setStep] = useState<Step>(params.get("game") ? "group" : "game");
   const [error, setError] = useState<string | null>(null);
 
+  const plus = usePlus();
   const game = games.find((g) => g.id === gameId);
+  const needsPlus = Boolean(game) && plus.isLocked(game);
+
+  // a link straight to a paid game leads to Score Plus instead
+  useEffect(() => {
+    if (needsPlus) router.replace("/plus");
+  }, [needsPlus, router]);
   const isChess = game?.engine === "chess";
 
   // pick defaults when the game changes
@@ -463,6 +472,8 @@ function Wizard() {
 function GameStep({ games, gameId, autoFocus, onPick }: { games: Game[]; gameId: ID; autoFocus: boolean; onPick: (id: ID) => void }) {
   const { commit, toast } = useStore();
   const { t, lang } = usePrefs();
+  const plus = usePlus();
+  const router = useRouter();
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<GameKind | null>(null);
   const [err, setErr] = useState(false);
@@ -502,11 +513,12 @@ function GameStep({ games, gameId, autoFocus, onPick }: { games: Game[]; gameId:
               type="button"
               onClick={() => onPick(g.id)}
               className={cx(
-                "flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg bg-surface-200 p-4 text-center shadow-card transition-transform hover:-translate-y-0.5 active:scale-[0.98]",
+                "relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg bg-surface-200 p-4 text-center shadow-card transition-transform hover:-translate-y-0.5 active:scale-[0.98]",
                 gameId === g.id && "ring-2 ring-brand",
               )}
             >
               <GameEmblem game={g} size="lg" />
+              {plus.isLocked(g) && <PlusTag />}
               <span className="w-full min-w-0">
                 <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{gameName(g, lang)}</span>
                 <span className="block t-caption text-ink-muted">{t(`kind_${gameKind(g)}`)}</span>
@@ -536,6 +548,7 @@ function GameStep({ games, gameId, autoFocus, onPick }: { games: Game[]; gameId:
           className="anim-rise flex flex-col gap-4 rounded-lg bg-surface-200 p-4 shadow-card sm:p-6"
           onSubmit={(e) => {
             e.preventDefault();
+            if (plus.locked) return router.push("/plus");
             if (!kind) return setErr(true);
             let id = "";
             commit((d) => {
@@ -674,8 +687,9 @@ function PlayersStep({
   max: number;
   onQuickAdd: (name: string) => void;
 }) {
-  const { db } = useStore();
+  const { db, backend } = useStore();
   const { t } = usePrefs();
+  const [inviting, setInviting] = useState(false);
   const [q, setQ] = useState("");
   const [showAll, setShowAll] = useState(!groupId);
   const [newName, setNewName] = useState("");
@@ -759,20 +773,30 @@ function PlayersStep({
         })}
       </div>
 
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (!newName.trim()) return;
-          onQuickAdd(newName.trim());
-          setNewName("");
-        }}
-      >
-        <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t("quickAddPlaceholder")} aria-label={t("quickAddPlayer")} />
-        <Button type="submit" icon={<Plus className="size-4" />}>
-          {t("quickAddPlayer")}
-        </Button>
-      </form>
+      {backend === "supabase" ? (
+        <>
+          <Button size="lg" icon={<Plus className="size-5" />} onClick={() => setInviting(true)}>
+            {t("addPlayer")}
+          </Button>
+          <p className="t-caption text-ink-muted">{t("playersNeedAccounts")}</p>
+          {inviting && <AddFriend onClose={() => setInviting(false)} />}
+        </>
+      ) : (
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!newName.trim()) return;
+            onQuickAdd(newName.trim());
+            setNewName("");
+          }}
+        >
+          <Input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder={t("quickAddPlaceholder")} aria-label={t("quickAddPlayer")} />
+          <Button type="submit" icon={<Plus className="size-4" />}>
+            {t("quickAddPlayer")}
+          </Button>
+        </form>
+      )}
     </section>
   );
 }

@@ -13,7 +13,7 @@ const half = (n, oy) =>
 const svg = (radius, mark) => {
   const k = mark / 26;
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6a4fc4"/><stop offset="1" stop-color="#3a1f8a"/></linearGradient></defs>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3304f"/><stop offset="1" stop-color="#6b1228"/></linearGradient></defs>
   <rect width="512" height="512" rx="${radius}" fill="url(#g)"/>
   <g transform="translate(${256 - 9 * k} ${256 - 13 * k}) scale(${k})" fill="none" stroke="#f4f0e8">
     <rect x="1" y="1" width="16" height="24" rx="3.5" stroke-width="1.6"/>
