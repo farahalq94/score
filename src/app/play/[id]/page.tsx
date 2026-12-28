@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import { useParams } from "next/navigation";
-import { GameTile3D, GameTitle } from "@/components/bits";
+import { GameEmblem, GameTitle } from "@/components/bits";
 import { ChessPlay } from "@/components/play/chess-play";
 import { RoundsPlay } from "@/components/play/rounds-play";
 import { Button, EmptyState } from "@/components/ui";
@@ -36,7 +36,7 @@ export default function PlayPage() {
         </Button>
       </div>
       <header className="flex items-center gap-4">
-        <GameTile3D icon={game.icon} size="lg" />
+        <GameEmblem game={game} size="lg" />
         <div className="min-w-0">
           <h1 className="t-h1">
             <GameTitle game={game} />

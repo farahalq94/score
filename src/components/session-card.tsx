@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useLookups } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import type { Session } from "@/lib/types";
-import { GameName, GameTile3D } from "./bits";
+import { GameName, GameEmblem } from "./bits";
 import { Avatar, DemoTag, cx } from "./ui";
 
 export function SessionCard({ session, compact }: { session: Session; compact?: boolean }) {
@@ -27,7 +27,7 @@ export function SessionCard({ session, compact }: { session: Session; compact?: 
       className="group block rounded-lg bg-surface-200 p-4 shadow-card transition-transform hover:-translate-y-0.5 sm:p-5"
     >
       <div className="flex items-start gap-3">
-        <GameTile3D icon={game?.icon ?? "dice"} size="sm" tone="soft" />
+        <GameEmblem game={game} size="sm" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <GameName game={game} className="t-label" />

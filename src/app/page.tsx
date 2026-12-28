@@ -1,12 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Crown, Flame, Play, Plus } from "lucide-react";
+import { ArrowUpRight, Check, Crown, Flame, Play, Plus } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { GameName, GameTile3D } from "@/components/bits";
+import { GameEmblem, GameName, GameTile3D } from "@/components/bits";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
-import { Avatar, Button, Card, EmptyState, SectionTitle } from "@/components/ui";
+import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
+import { GAME_KINDS, gameKind, gameName } from "@/lib/games";
 import { useLookups } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
@@ -14,7 +15,7 @@ import { leaderboard, pct, sessionDate } from "@/lib/stats";
 
 export default function Dashboard() {
   const { db } = useStore();
-  const { t, fmtNum, fmtDate } = usePrefs();
+  const { t, lang, fmtNum, fmtDate } = usePrefs();
   const { players, games, summaries } = useLookups();
   const [nowMs] = useState(() => Date.now());
 
@@ -27,7 +28,10 @@ export default function Dashboard() {
       .sort((a, b) => b.updated_at.localeCompare(a.updated_at));
     const weekAgo = new Date(nowMs - 7 * 864e5).toISOString();
     const activeGames = db.games.filter((g) => !g.archived_at).sort((a, b) => a.sort - b.sort);
-    const champions = activeGames.map((g) => ({ game: g, top: leaderboard(db, { gameId: g.id })[0] }));
+    const champions = activeGames.map((g) => ({ game: g, top: leaderboard(db, { gameId: g.id })[0] })).filter((c) => c.top);
+    const lastPlayed = new Map<string, string>();
+    for (const s of db.sessions) if (s.started_at > (lastPlayed.get(s.game_id) ?? "")) lastPlayed.set(s.game_id, s.started_at);
+    const shelf = [...activeGames].sort((a, b) => (lastPlayed.get(b.id) ?? "").localeCompare(lastPlayed.get(a.id) ?? ""));
     const overall = leaderboard(db);
     const streaks = overall.filter((s) => s.currentStreak >= 2).sort((a, b) => b.currentStreak - a.currentStreak);
     const latestWinners = completed
@@ -44,6 +48,7 @@ export default function Dashboard() {
       unfinished,
       thisWeek: completed.filter((s) => sessionDate(s) >= weekAgo).length,
       champions,
+      shelf,
       overall,
       streaks,
       latestWinners,
@@ -52,6 +57,7 @@ export default function Dashboard() {
     };
   }, [db, summaries, nowMs]);
 
+  const fresh = data.completed.length === 0;
   const leader = data.overall[0];
   const leaderP = leader ? players.get(leader.playerId) : undefined;
 
@@ -63,15 +69,17 @@ export default function Dashboard() {
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <p className="t-label text-brand">{t("welcomeBack")}</p>
-            <h1 className="t-display mt-2">{t("heroLine")}</h1>
-            <p className="mt-3 max-w-md text-ink-muted">{t("tagline")}</p>
+            <h1 className="t-display mt-2">{t(fresh ? "heroStart" : "heroLine")}</h1>
+            <p className="mt-3 max-w-md text-ink-muted">{t(fresh ? "heroStartSub" : "tagline")}</p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Button variant="primary" size="lg" href="/play/new" icon={<Plus className="size-5" />}>
                 {t("quickStart")}
               </Button>
-              <Button variant="secondary" size="lg" href="/leaderboards">
-                {t("navLeaderboards")}
-              </Button>
+              {!fresh && (
+                <Button variant="secondary" size="lg" href="/leaderboards">
+                  {t("navLeaderboards")}
+                </Button>
+              )}
             </div>
           </div>
           {leader && leaderP ? (
@@ -93,9 +101,15 @@ export default function Dashboard() {
                 <MiniStat label={t("longestStreak")} value={leader.longestStreak} />
               </div>
             </Link>
-          ) : null}
+          ) : (
+            <div className="hidden justify-center gap-5 lg:flex" aria-hidden>
+              <GameTile3D icon="cards" color={GAME_KINDS.cards.color} size="xl" className="-rotate-12 translate-y-4" />
+              <GameTile3D icon="question" color={GAME_KINDS.trivia.color} size="xl" className="-translate-y-4" />
+              <GameTile3D icon="party" color={GAME_KINDS.party.color} size="xl" className="rotate-12 translate-y-4" />
+            </div>
+          )}
         </div>
-        <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {!fresh && <div className="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {[
             { label: t("registeredPlayers"), value: data.activePlayers, href: "/players" },
             { label: t("gamesPlayed"), value: data.completed.length, href: "/history" },
@@ -108,8 +122,38 @@ export default function Dashboard() {
               <div className="t-caption text-ink-muted mt-1">{k.label}</div>
             </Link>
           ))}
-        </div>
+        </div>}
       </section>
+
+      {fresh && data.unfinished.length === 0 && (
+        <section>
+          <SectionTitle>{t("startSteps")}</SectionTitle>
+          <ol className="grid gap-3 sm:grid-cols-3">
+            {[
+              { label: t("startStep1"), href: "/players", done: data.activePlayers >= 2 },
+              { label: t("startStep2"), href: "/play/new", done: false },
+              { label: t("startStep3"), href: "/play/new", done: false },
+            ].map((s, i) => (
+              <li key={s.label}>
+                <Link
+                  href={s.href}
+                  className="flex h-full min-h-16 items-center gap-3 rounded-lg bg-surface-200 p-4 shadow-card transition-transform hover:-translate-y-0.5"
+                >
+                  <span
+                    className={cx(
+                      "num flex size-9 shrink-0 items-center justify-center rounded-full font-semibold",
+                      s.done ? "bg-accent text-accent-ink" : "bg-brand-soft text-brand",
+                    )}
+                  >
+                    {s.done ? <Check className="size-5" /> : i + 1}
+                  </span>
+                  <span className="t-label">{s.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
 
       {data.unfinished.length > 0 && (
         <section className="anim-rise">
@@ -121,7 +165,7 @@ export default function Dashboard() {
                 href={`/play/${s.id}`}
                 className="flex items-center gap-4 rounded-lg border border-brand/50 bg-brand-soft p-4 transition-colors hover:border-brand"
               >
-                <GameTile3D icon={games.get(s.game_id)?.icon ?? "dice"} size="md" tone="muted" />
+                <GameEmblem game={games.get(s.game_id)} size="md" />
                 <span className="min-w-0 flex-1">
                   <GameName game={games.get(s.game_id)} className="block t-label" />
                   <span className="block truncate t-caption text-ink-muted">
@@ -143,10 +187,44 @@ export default function Dashboard() {
         </section>
       )}
 
-      {/* Who's the champion? */}
+      {/* Pick a game and go */}
       <section>
+        <SectionTitle sub={t("playSub")} action={<Button size="sm" variant="ghost" href="/games">{t("viewAll")}</Button>}>
+          {t("playTitle")}
+        </SectionTitle>
+        <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-3 pt-1 scrollbar-none sm:mx-0 sm:px-0">
+          {data.shelf.map((g) => (
+            <Link
+              key={g.id}
+              href={`/play/new?game=${g.id}`}
+              className="flex w-32 shrink-0 snap-start flex-col items-center gap-3 rounded-lg bg-surface-200 px-3 py-5 text-center shadow-card transition-transform hover:-translate-y-0.5"
+            >
+              <GameEmblem game={g} size="lg" />
+              <span className="w-full">
+                <span className="line-clamp-2 t-label [overflow-wrap:anywhere]">{gameName(g, lang)}</span>
+                <span className="block t-caption text-ink-muted">{t(`kind_${gameKind(g)}`)}</span>
+              </span>
+            </Link>
+          ))}
+          <Link
+            href="/play/new?add=1"
+            className="flex w-32 shrink-0 snap-start flex-col items-center gap-3 rounded-lg border-2 border-dashed border-border/60 px-3 py-5 text-center transition-colors hover:border-brand"
+          >
+            <span className="flex size-14 items-center justify-center rounded-md bg-brand-soft text-brand">
+              <Plus className="size-7" />
+            </span>
+            <span>
+              <span className="block t-label">{t("anotherGame")}</span>
+              <span className="block t-caption text-ink-muted">{t("anotherGameSub")}</span>
+            </span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Who's the champion? */}
+      {data.champions.length > 0 && <section>
         <SectionTitle sub={t("championsSub")}>{t("championsTitle")}</SectionTitle>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {data.champions.map(({ game, top }, i) => {
             const p = top ? players.get(top.playerId) : undefined;
             return (
@@ -157,7 +235,7 @@ export default function Dashboard() {
                 style={{ animationDelay: `${i * 40}ms` }}
               >
                 <div className="flex items-center gap-3 text-ink-muted">
-                  <GameTile3D icon={game.icon} size="sm" tone="soft" />
+                  <GameEmblem game={game} size="sm" />
                   <GameName game={game} className="t-label text-ink" />
                 </div>
                 {top && p ? (
@@ -178,7 +256,7 @@ export default function Dashboard() {
             );
           })}
         </div>
-      </section>
+      </section>}
 
       {data.latestWinners.length > 0 && (
         <section>
@@ -211,22 +289,14 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
+      {!fresh && <div className="grid gap-10 lg:grid-cols-[1.25fr_1fr]">
         <section>
           <SectionTitle action={<Button size="sm" variant="ghost" href="/history">{t("viewAll")}</Button>}>{t("recentGames")}</SectionTitle>
-          {data.completed.length ? (
-            <div className="flex flex-col gap-3">
-              {data.completed.slice(0, 5).map((s) => (
-                <SessionCard key={s.id} session={s} />
-              ))}
-            </div>
-          ) : (
-            <EmptyState
-              title={t("nothingYet")}
-              body={t("emptyHome")}
-              action={<Button variant="primary" href="/play/new">{t("quickStart")}</Button>}
-            />
-          )}
+          <div className="flex flex-col gap-3">
+            {data.completed.slice(0, 5).map((s) => (
+              <SessionCard key={s.id} session={s} />
+            ))}
+          </div>
         </section>
         <div className="flex flex-col gap-10">
           <section>
@@ -263,7 +333,7 @@ export default function Dashboard() {
             )}
           </section>
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

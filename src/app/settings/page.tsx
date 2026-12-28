@@ -17,7 +17,7 @@ export default function SettingsPage() {
     const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), ...db }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `score-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `game-night-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
   };

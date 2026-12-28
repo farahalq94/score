@@ -2,16 +2,16 @@
 
 import { ArrowLeft, ArrowRight, Check, Crown, Plus, Search, Shuffle, Users, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
-import { GameTile3D, GroupBadge } from "@/components/bits";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { GameEmblem, GroupBadge, KindPicker } from "@/components/bits";
 import { RulesEditor } from "@/components/rules-editor";
 import { Avatar, Button, Card, Field, Input, Loader, PageHeader, Segmented, Switch, cx } from "@/components/ui";
-import { createSession, findDuplicatePlayer, saveGroup, savePlayer, setPlayerGroups } from "@/lib/actions";
-import { gameName, roundsSettings } from "@/lib/games";
+import { addNamedGame, createSession, findDuplicatePlayer, saveGroup, savePlayer, setPlayerGroups } from "@/lib/actions";
+import { findGameByName, gameKind, gameName, nameKey, noteText, roundsSettings } from "@/lib/games";
 import type { Key } from "@/lib/i18n";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
-import type { ID, Mode, RoundsSettings } from "@/lib/types";
+import type { Game, GameKind, ID, Mode, RoundsSettings } from "@/lib/types";
 
 type Step = "game" | "group" | "players" | "teams" | "colors" | "rules" | "review";
 const STEP_LABEL: Record<Step, Key> = {
@@ -98,7 +98,7 @@ function Wizard() {
   }, [isChess, selected]);
 
   const steps: Step[] = (() => {
-    if (!game) return ["game", "group", "players", "review"];
+    if (!game) return ["game", "group", "players", "teams", "rules", "review"];
     if (isChess) return ["game", "group", "players", "colors", "review"];
     const r = roundsSettings(game.settings);
     return ["game", "group", "players", ...(r.modes.length > 1 || r.modes[0] === "teams" ? (["teams"] as Step[]) : []), "rules", "review"];
@@ -161,58 +161,47 @@ function Wizard() {
     <div className="mx-auto max-w-3xl">
       <PageHeader title={t("newGameTitle")} />
       {/* stepper */}
-      <ol className="mb-8 flex items-center gap-1.5 overflow-x-auto scrollbar-none" aria-label="Steps">
-        {steps.map((s, i) => (
-          <li key={s} className="flex shrink-0 items-center gap-1.5">
-            <button
-              type="button"
-              disabled={i > idx}
-              onClick={() => i < idx && setStep(s)}
-              aria-current={s === step ? "step" : undefined}
-              className={cx(
-                "flex min-h-9 items-center gap-2 rounded-full px-3 t-label transition-colors",
-                s === step ? "bg-brand text-on-brand" : i < idx ? "bg-brand-soft text-ink" : "bg-surface-300/60 text-ink-muted",
-              )}
-            >
-              <span className="num">{i < idx ? <Check className="size-4" /> : i + 1}</span>
-              <span className="hidden sm:inline">{t(STEP_LABEL[s])}</span>
-            </button>
-            {i < steps.length - 1 && <span className="h-px w-3 bg-divider" />}
-          </li>
-        ))}
-      </ol>
+      <div className="mb-8">
+        <div className="mb-2 flex items-baseline justify-between gap-3">
+          <span className="t-label">{t(STEP_LABEL[step])}</span>
+          <span className="t-caption text-ink-muted">{t("stepOf", { n: idx + 1, m: steps.length })}</span>
+        </div>
+        <ol className="flex gap-1.5">
+          {steps.map((s, i) => (
+            <li key={s} className="flex-1">
+              <button
+                type="button"
+                disabled={i >= idx}
+                onClick={() => setStep(s)}
+                aria-current={s === step ? "step" : undefined}
+                aria-label={t(STEP_LABEL[s])}
+                className="group block w-full py-2"
+              >
+                <span
+                  className={cx(
+                    "block h-1.5 rounded-full transition-colors",
+                    i === idx ? "bg-brand" : i < idx ? "bg-brand/55 group-hover:bg-brand" : "bg-surface-300",
+                  )}
+                />
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
 
       <div key={step} className="anim-rise">
         {step === "game" && (
-          <section>
-            <h2 className="t-h2 mb-4">{t("chooseGame")}</h2>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {games.map((g) => (
-                <button
-                  key={g.id}
-                  type="button"
-                  onClick={() => {
-                    setGameId(g.id);
-                    setError(null);
-                    setStep("group");
-                  }}
-                  className={cx(
-                    "group relative flex min-h-24 items-center gap-4 overflow-hidden rounded-lg p-5 text-start transition-all",
-                    gameId === g.id ? "bg-brand-deep text-on-brand-deep shadow-glow" : "bg-surface-200 shadow-card hover:-translate-y-0.5",
-                  )}
-                >
-                  <GameTile3D icon={g.icon} size="lg" tone={gameId === g.id ? "glass" : "soft"} />
-                  <span>
-                    <span className="block t-h2">{gameName(g, lang)}</span>
-                    <span className={cx("block t-caption", gameId === g.id ? "opacity-80" : "text-ink-muted")} lang={lang === "ar" ? "en" : "ar"}>
-                      {lang === "ar" ? g.name_en : g.name_ar}
-                    </span>
-                  </span>
-                  <ArrowRight className="ms-auto size-5 opacity-60 rtl:rotate-180" />
-                </button>
-              ))}
-            </div>
-          </section>
+          <GameStep
+            games={games}
+            gameId={gameId}
+            autoFocus={params.get("add") === "1"}
+            onPick={(id) => {
+              setGameId(id);
+              setError(null);
+              setStep("group");
+              window.scrollTo({ top: 0 });
+            }}
+          />
         )}
 
         {step === "group" && <GroupStep groupId={groupId} setGroupId={setGroupId} onPick={() => go(1)} />}
@@ -365,7 +354,7 @@ function Wizard() {
               <h2 className="t-h2">{t("rulesForGame")}</h2>
               <p className="t-caption text-ink-muted">{t("rulesOnlyThis")}</p>
             </div>
-            {rules.rulesNote && <p className="rounded-md bg-brand-soft px-4 py-3 t-caption">{rules.rulesNote}</p>}
+            {rules.rulesNote && <p className="rounded-md bg-brand-soft px-4 py-3 t-caption">{noteText(rules.rulesNote, lang)}</p>}
             <Card>
               <RulesEditor value={rules} onChange={setRules} showModes={false} compact />
             </Card>
@@ -379,7 +368,7 @@ function Wizard() {
               <div className="hero-glow opacity-60" />
               <div className="relative flex flex-col gap-5">
                 <div className="flex items-center gap-4">
-                  <GameTile3D icon={game.icon} size="lg" />
+                  <GameEmblem game={game} size="lg" />
                   <div>
                     <div className="t-h2">{gameName(game, lang)}</div>
                     <div className="t-caption text-ink-muted">
@@ -446,7 +435,7 @@ function Wizard() {
         </p>
       )}
 
-      <div className="sticky bottom-24 z-20 mt-8 flex items-center justify-between gap-3 rounded-lg bg-surface-200/90 p-3 shadow-raised backdrop-blur-lg lg:bottom-4">
+      <div className={cx("sticky bottom-24 z-20 mt-8 flex items-center justify-between gap-3 rounded-lg bg-surface-200/90 p-3 shadow-raised backdrop-blur-lg lg:bottom-4", step === "game" && "hidden")}>
         <Button variant="ghost" onClick={() => (idx > 0 ? go(-1) : router.back())} icon={<ArrowLeft className="size-4 rtl:rotate-180" />}>
           {t("back")}
         </Button>
@@ -468,6 +457,121 @@ function Wizard() {
         )}
       </div>
     </div>
+  );
+}
+
+function GameStep({ games, gameId, autoFocus, onPick }: { games: Game[]; gameId: ID; autoFocus: boolean; onPick: (id: ID) => void }) {
+  const { commit, toast } = useStore();
+  const { t, lang } = usePrefs();
+  const [q, setQ] = useState("");
+  const [kind, setKind] = useState<GameKind | null>(null);
+  const [err, setErr] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const name = q.trim();
+  const key = nameKey(q);
+  const shown = games.filter((g) => !key || nameKey(`${g.name_en} ${g.name_ar}`).includes(key));
+  const isNew = Boolean(key) && !findGameByName(games, name);
+
+  return (
+    <section className="flex flex-col gap-5">
+      <h2 className="t-h2">{t("chooseGame")}</h2>
+      <div className="relative">
+        <Search className="pointer-events-none absolute start-4 top-1/2 size-5 -translate-y-1/2 text-ink-muted" />
+        <Input
+          ref={inputRef}
+          value={q}
+          maxLength={40}
+          autoFocus={autoFocus}
+          autoComplete="off"
+          enterKeyHint="done"
+          aria-label={t("gameSearchPh")}
+          placeholder={t("gameSearchPh")}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setErr(false);
+          }}
+          className="min-h-13 rounded-md ps-12"
+        />
+      </div>
+
+      {shown.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {shown.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              onClick={() => onPick(g.id)}
+              className={cx(
+                "flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg bg-surface-200 p-4 text-center shadow-card transition-transform hover:-translate-y-0.5 active:scale-[0.98]",
+                gameId === g.id && "ring-2 ring-brand",
+              )}
+            >
+              <GameEmblem game={g} size="lg" />
+              <span className="w-full min-w-0">
+                <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{gameName(g, lang)}</span>
+                <span className="block t-caption text-ink-muted">{t(`kind_${gameKind(g)}`)}</span>
+              </span>
+            </button>
+          ))}
+          {!key && (
+            <button
+              type="button"
+              onClick={() => inputRef.current?.focus()}
+              className="flex min-h-36 flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed border-border/60 p-4 text-center transition-colors hover:border-brand"
+            >
+              <span className="flex size-14 items-center justify-center rounded-md bg-brand-soft text-brand">
+                <Plus className="size-7" />
+              </span>
+              <span>
+                <span className="block font-medium">{t("anotherGame")}</span>
+                <span className="block t-caption text-ink-muted">{t("anotherGameSub")}</span>
+              </span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {isNew && (
+        <form
+          className="anim-rise flex flex-col gap-4 rounded-lg bg-surface-200 p-4 shadow-card sm:p-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!kind) return setErr(true);
+            let id = "";
+            commit((d) => {
+              const r = addNamedGame(d, name, kind);
+              id = r.id;
+              return r.db;
+            });
+            toast(t("saved"));
+            onPick(id);
+          }}
+        >
+          <div>
+            <h3 className="t-h2 [overflow-wrap:anywhere]">{t("addNamed", { n: name })}</h3>
+            <p className="t-caption text-ink-muted">{t("addNamedSub")}</p>
+          </div>
+          <div>
+            <div className="mb-2 t-label">{t("gameTypeQ")}</div>
+            <KindPicker
+              value={kind}
+              onChange={(k) => {
+                setKind(k);
+                setErr(false);
+              }}
+            />
+            {err && (
+              <p role="alert" className="mt-2 t-caption text-negative">
+                {t("pickType")}
+              </p>
+            )}
+          </div>
+          <Button type="submit" variant="primary" size="lg" icon={<Plus className="size-5" />}>
+            {t("addContinue")}
+          </Button>
+        </form>
+      )}
+    </section>
   );
 }
 

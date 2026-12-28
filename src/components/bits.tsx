@@ -2,6 +2,7 @@
 
 import {
   ChessKnight,
+  CircleQuestionMark,
   Club,
   Coffee,
   Crown,
@@ -10,6 +11,7 @@ import {
   Gamepad2,
   Heart,
   House,
+  PartyPopper,
   Spade,
   Sparkles,
   Star,
@@ -17,11 +19,12 @@ import {
   Tent,
   Trophy,
   Users,
+  Volleyball,
 } from "lucide-react";
 import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { gameName } from "@/lib/games";
+import { GAME_KINDS, KIND_KEYS, gameKind, gameName } from "@/lib/games";
 import { usePrefs } from "@/lib/store/prefs";
-import type { Game } from "@/lib/types";
+import type { Game, GameKind } from "@/lib/types";
 import { cx } from "./ui";
 
 /** A domino tile: two halves with pips — the system's signature motif. */
@@ -63,7 +66,7 @@ function CardFan({ className }: { className?: string }) {
 }
 
 export function GameIcon({ icon, className }: { icon: string; className?: string }) {
-  const cls = cx("size-6", className);
+  const cls = className?.includes("size-") ? className : cx("size-6", className);
   switch (icon) {
     case "dominoes":
       return <DominoGlyph className={cls} />;
@@ -85,6 +88,16 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
       return <Trophy className={cls} strokeWidth={1.6} />;
     case "crown":
       return <Crown className={cls} strokeWidth={1.6} />;
+    case "question":
+      return <CircleQuestionMark className={cls} strokeWidth={1.6} />;
+    case "party":
+      return <PartyPopper className={cls} strokeWidth={1.6} />;
+    case "ball":
+      return <Volleyball className={cls} strokeWidth={1.6} />;
+    case "gamepad":
+      return <Gamepad2 className={cls} strokeWidth={1.6} />;
+    case "star":
+      return <Star className={cls} strokeWidth={1.6} />;
     default:
       return <Dices className={cls} strokeWidth={1.6} />;
   }
@@ -116,9 +129,11 @@ export function GameTile3D({
   icon,
   size = "lg",
   tone = "deep",
+  color,
   className,
 }: {
   icon: string;
+  color?: string; // overrides tone with a solid colour
   size?: keyof typeof TILE_SIZES;
   tone?: keyof typeof TILE_TONES;
   className?: string;
@@ -157,8 +172,8 @@ export function GameTile3D({
     <span
       ref={ref}
       aria-hidden
-      className={cx("tile3d rounded-md", s.box, TILE_TONES[tone], className)}
-      style={{ "--depth": `${s.depth}px` } as CSSProperties}
+      className={cx("tile3d rounded-md", s.box, color ? "tile3d--color" : TILE_TONES[tone], className)}
+      style={{ "--depth": `${s.depth}px`, "--tile-color": color } as CSSProperties}
       onPointerMove={tilt}
       onPointerLeave={rest}
       onPointerDown={flip}
@@ -183,7 +198,7 @@ export function GameTile3D({
   );
 }
 
-export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "diamond", "heart", "dice", "target", "trophy", "crown"];
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
 
 export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
   const { lang } = usePrefs();
@@ -256,5 +271,37 @@ export function GroupBadge({ color, icon, size = 40 }: { color: string; icon: st
         <GroupIcon icon={icon} />
       </span>
     </span>
+  );
+}
+
+// ----------------------------------------------------------- game types
+/** A game's 3D tile in the colour of its type. */
+export function GameEmblem({ game, size, className }: { game: Game | undefined; size?: keyof typeof TILE_SIZES; className?: string }) {
+  return <GameTile3D icon={game?.icon ?? "dice"} color={GAME_KINDS[gameKind(game)].color} size={size} className={className} />;
+}
+
+export function KindPicker({ value, onChange }: { value: GameKind | null; onChange: (k: GameKind) => void }) {
+  const { t } = usePrefs();
+  return (
+    <div role="radiogroup" aria-label={t("gameType")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {KIND_KEYS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          role="radio"
+          aria-checked={value === k}
+          onClick={() => onChange(k)}
+          className={cx(
+            "flex min-h-14 items-center gap-2.5 rounded-md border-2 px-2.5 py-2 text-start t-label transition-colors",
+            value === k ? "border-brand bg-brand-soft" : "border-divider hover:border-border",
+          )}
+        >
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-sm text-white" style={{ background: GAME_KINDS[k].color }}>
+            <GameIcon icon={GAME_KINDS[k].icon} className="size-5" />
+          </span>
+          <span className="min-w-0 leading-tight">{t(`kind_${k}`)}</span>
+        </button>
+      ))}
+    </div>
   );
 }

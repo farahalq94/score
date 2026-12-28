@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Score · سكور",
-    short_name: "Score",
+    name: "Game Night · قيم نايت",
+    short_name: "Game Night",
     description: "Scores, winners and history for your gatherings.",
     start_url: "/",
     scope: "/",

@@ -11,10 +11,10 @@ const readex = Readex_Pro({ variable: "--font-readex", subsets: ["arabic", "lati
 const grotesk = Space_Grotesk({ variable: "--font-grotesk", subsets: ["latin"], weight: ["300", "500", "600"] });
 
 export const metadata: Metadata = {
-  title: "Score · سكور",
-  description: "Track games, scores, winners and history for your gatherings — dominoes, chess, Hand, Hand Rusi, Koot and Uno.",
-  applicationName: "Score",
-  appleWebApp: { capable: true, title: "Score", statusBarStyle: "default" },
+  title: "Game Night · قيم نايت",
+  description: "Track games, scores, winners and history for your gatherings — dominoes, chess, cards, trivia and any game you add.",
+  applicationName: "Game Night",
+  appleWebApp: { capable: true, title: "Game Night", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

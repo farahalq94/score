@@ -11,7 +11,7 @@ export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Bool
 // ------------------------------------------------------------------ Button
 type Variant = "primary" | "secondary" | "ghost" | "danger" | "accent";
 const variants: Record<Variant, string> = {
-  primary: "bg-brand text-on-brand hover:bg-brand-hover shadow-[0_8px_24px_-8px_var(--brand)]",
+  primary: "bg-brand text-on-brand hover:bg-brand-hover shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_8px_24px_-8px_var(--brand)]",
   secondary: "bg-transparent text-ink border border-border hover:bg-surface-300",
   ghost: "bg-transparent text-ink hover:bg-surface-300",
   danger: "bg-transparent text-negative border border-negative/60 hover:bg-negative/10",
@@ -86,7 +86,7 @@ export function Card({
 }: React.HTMLAttributes<HTMLDivElement> & { glow?: boolean; as?: "div" | "section" | "article" }) {
   return (
     <As
-      className={cx("rounded-lg bg-surface-200 shadow-card p-4 sm:p-6", glow && "shadow-glow", className)}
+      className={cx("rounded-lg border border-divider/60 bg-surface-200 shadow-card p-4 sm:p-6", glow && "shadow-glow", className)}
       {...rest}
     >
       {children}
@@ -136,7 +136,7 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   );
 }
 
-export function Input({ className, ...rest }: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...rest }: React.ComponentProps<"input">) {
   return <input className={cx(inputCls, className)} {...rest} />;
 }
 export function Textarea({ className, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
@@ -389,8 +389,10 @@ export function Pips({ n = 5, size = 36, className, pulse }: { n?: number; size?
 
 export function EmptyState({ title, body, action }: { title: string; body?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-divider px-6 py-12 text-center">
-      <Pips n={3} size={44} className="text-ink-muted" />
+    <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-divider/60 bg-surface-200 px-6 py-12 text-center shadow-card">
+      <span className="mb-1 flex size-20 items-center justify-center rounded-full bg-brand-soft text-brand">
+        <Pips n={5} size={40} />
+      </span>
       <h3 className="t-h2">{title}</h3>
       {body && <p className="max-w-sm text-ink-muted">{body}</p>}
       {action && <div className="mt-2">{action}</div>}

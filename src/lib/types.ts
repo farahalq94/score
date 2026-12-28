@@ -45,6 +45,8 @@ export interface GroupMember {
   created_at: string;
 }
 
+export type GameKind = "trivia" | "cards" | "board" | "party" | "sports" | "video" | "other";
+
 /** Rules for any round-based game (dominoes, card games, custom games). */
 export interface RoundsSettings {
   modes: Mode[]; // modes this game allows
@@ -59,6 +61,7 @@ export interface RoundsSettings {
   allowNegative: boolean;
   quickScores: number[]; // one-tap score buttons
   rulesNote: string; // free-text house rules
+  kind?: GameKind; // type of game (icon, colour, filter); missing on rows saved before it existed
 }
 
 export interface ChessSettings {

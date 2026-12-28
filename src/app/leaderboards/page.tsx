@@ -63,7 +63,7 @@ function Boards() {
           ]}
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} className="w-auto min-w-48" aria-label={t("group")}>
+          <Select value={groupId} onChange={(e) => setGroupId(e.target.value)} className="max-w-64" aria-label={t("group")}>
             <option value="">
               {t("all")} · {t("navGroups")}
             </option>

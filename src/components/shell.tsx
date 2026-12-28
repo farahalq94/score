@@ -48,7 +48,7 @@ export function Logo({ compact }: { compact?: boolean }) {
       {!compact && (
         <span className="leading-tight">
           <span className="block font-medium">{t("appName")}</span>
-          <span className="block t-caption text-ink-muted" lang={lang === "ar" ? "en" : "ar"}>{lang === "ar" ? "Score" : "سكور"}</span>
+          <span className="block t-caption text-ink-muted" lang={lang === "ar" ? "en" : "ar"}>{lang === "ar" ? "Game Night" : "قيم نايت"}</span>
         </span>
       )}
     </Link>
@@ -166,7 +166,7 @@ function MobileBar() {
         </div>
       </header>
       <nav
-        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-divider bg-surface-200/92 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-lg lg:hidden"
+        className="no-print fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-30 mx-auto grid max-w-md grid-cols-5 items-center rounded-full border border-divider bg-surface-200/92 px-2 py-1.5 shadow-raised backdrop-blur-lg lg:hidden"
         aria-label="Main"
       >
         {items.map((it, i) =>
@@ -176,12 +176,12 @@ function MobileBar() {
               href={it.href}
               aria-current={isActive(path, it.href) ? "page" : undefined}
               className={cx(
-                "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium",
-                isActive(path, it.href) ? "text-brand" : "text-ink-muted",
+                "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[11px] font-medium transition-colors",
+                isActive(path, it.href) ? "bg-brand-soft text-brand" : "text-ink-muted",
               )}
             >
               <it.icon className="size-5" strokeWidth={1.8} />
-              <span className="truncate max-w-full">{t(it.key)}</span>
+              <span className="truncate max-w-full">{t(it.key === "navLeaderboards" ? "navRanks" : it.key)}</span>
             </Link>
           ) : (
             <Link

@@ -1,4 +1,4 @@
-# Score · سكور
+# Game Night · قيم نايت
 
 A private score & history tracker for Kuwaiti gatherings — diwaniyas, family
 lunches, girls' and boys' gatherings, friends and teens. Track **Dominoes
@@ -88,7 +88,9 @@ are archived instead.
 
 ## Adding a game
 
-Round-based: **Games › Add custom game** — no code needed. A new scoring
+Round-based: type its name and pick a type when starting a game, or use
+**Games › Add a game** — no code needed. The type only sets the icon, colour and
+neutral starting values (`GAME_KINDS` in `src/lib/games.ts`). A new scoring
 engine: add a value to `engine` in the schema and types, a summary branch in
 `scoring.ts`, and a play component next to `src/components/play/`.
 

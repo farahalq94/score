@@ -1,8 +1,8 @@
 // Pure domain operations: (db, ...) => new db. The store diffs the result
 // into database writes, so every action is automatically persisted.
-import { BUILTIN_GAMES, DEFAULT_ROUNDS, roundsSettings } from "./games";
+import { BUILTIN_GAMES, DEFAULT_ROUNDS, GAME_KINDS, findGameByName, kindRules, roundsSettings } from "./games";
 import { finalizeSession } from "./scoring";
-import type { DB, Game, GameSettings, Group, ID, Mode, Player, Session, SessionResult } from "./types";
+import type { DB, Game, GameKind, GameSettings, Group, ID, Mode, Player, Session, SessionResult } from "./types";
 
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
@@ -50,6 +50,22 @@ export function saveGame(db: DB, input: Partial<Game> & { id?: ID }): DB {
     updated_at: t,
   };
   return { ...db, games: [...db.games, game] };
+}
+
+/** Add a game by name and type. If the name already exists, that game is shown again and returned. */
+export function addNamedGame(db: DB, name: string, kind: GameKind): { db: DB; id: ID } {
+  const found = findGameByName(db.games, name);
+  if (found) return { db: found.archived_at ? saveGame(db, { id: found.id, archived_at: null }) : db, id: found.id };
+  const clean = name.trim().replace(/\s+/g, " ");
+  const next = saveGame(db, { name_en: clean, name_ar: clean, icon: GAME_KINDS[kind].icon, settings: kindRules(kind) });
+  return { db: next, id: next.games[next.games.length - 1].id };
+}
+
+/** Only custom games nobody has played can be deleted; others are hidden instead. */
+export function deleteGame(db: DB, id: ID): DB {
+  const g = db.games.find((x) => x.id === id);
+  if (!g || g.is_builtin || db.sessions.some((s) => s.game_id === id)) return db;
+  return { ...db, games: db.games.filter((x) => x.id !== id) };
 }
 
 // ------------------------------------------------------------- players ----

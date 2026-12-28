@@ -1,4 +1,4 @@
-import type { ChessSettings, Game, RoundsSettings } from "./types";
+import type { ChessSettings, Game, GameKind, RoundsSettings } from "./types";
 
 /**
  * Built-in game catalogue. Every account gets these rows on first load.
@@ -126,3 +126,55 @@ export function gameName(g: Pick<Game, "name_en" | "name_ar"> | undefined, lang:
   if (!g) return "—";
   return lang === "ar" ? g.name_ar || g.name_en : g.name_en || g.name_ar;
 }
+
+// ------------------------------------------------------------- game types
+/**
+ * A type only sets the icon, the colour and neutral starting values
+ * (team mode, player limits, quick buttons). It never decides who wins.
+ */
+export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset: Partial<RoundsSettings> }> = {
+  trivia: { icon: "question", color: "#2f63c9", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [100, 200, 300, 400, 500, 600] } },
+  cards: { icon: "cards", color: "#7440d6", preset: { maxPlayers: 10 } },
+  board: { icon: "dice", color: "#3a1f8a", preset: {} },
+  party: { icon: "party", color: "#b83272", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3, 5, 10] } },
+  sports: { icon: "ball", color: "#08705f", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3] } },
+  video: { icon: "gamepad", color: "#a84a12", preset: { quickScores: [1, 3, 5, 10] } },
+  other: { icon: "star", color: "#5b5470", preset: { maxPlayers: 20 } },
+};
+export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
+
+const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards" };
+
+export function gameKind(g: Pick<Game, "key" | "engine" | "settings"> | undefined): GameKind {
+  if (!g) return "other";
+  const k = isRounds(g.settings) ? g.settings.kind : undefined;
+  return k && k in GAME_KINDS ? k : (BUILTIN_KIND[g.key] ?? "other");
+}
+
+export const kindRules = (kind: GameKind): RoundsSettings => ({ ...DEFAULT_ROUNDS, ...GAME_KINDS[kind].preset, kind });
+
+/** Spelling-insensitive form of a name, so أ/ا, ة/ه and vowel marks don't create duplicates. */
+export const nameKey = (s: string) =>
+  s
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[\u064b-\u065f\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export const findGameByName = (games: Game[], name: string, exceptId?: string) => {
+  const k = nameKey(name);
+  return k ? games.find((g) => g.id !== exceptId && (nameKey(g.name_en) === k || nameKey(g.name_ar) === k)) : undefined;
+};
+
+/** Arabic for the notes that ship with built-in games; notes people write are shown as written. */
+const NOTE_AR: Record<string, string> = {
+  [CARD_NOTE]: "إعدادات مبدئية: افتح الألعاب › تعديل القوانين وحط قوانينكم (منو يفوز، والهدف، والفرق).",
+  [(BUILTIN_GAMES[0].settings as RoundsSettings).rulesNote]: "أول من يوصل الهدف يفوز. تقدر تغيّر الهدف قبل ما تبدأ.",
+  [(BUILTIN_GAMES[5].settings as RoundsSettings).rulesNote]:
+    "إعدادات مبدئية: الفايز بالجولة ياخذ نقاط الأوراق الباقية عند الباقين، وأول من يوصل 500 يفوز. تلعبون «الأقل يفوز»؟ غيّرها من تعديل القوانين.",
+};
+export const noteText = (note: string, lang: "en" | "ar") => (lang === "ar" ? (NOTE_AR[note] ?? note) : note);

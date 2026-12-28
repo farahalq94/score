@@ -4,7 +4,7 @@ import { ArrowLeft, Crown, Loader2, Pencil, Play, Repeat, Share2, Trash2 } from 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
-import { GameTile3D, GameTitle } from "@/components/bits";
+import { GameEmblem, GameTitle } from "@/components/bits";
 import { Avatar, Button, Card, DemoTag, EmptyState, Field, Input, OutcomeBadge, RankBadge, SectionTitle, Textarea, cx, useConfirm } from "@/components/ui";
 import { deleteSession, rematch, renameTeam, updateSession } from "@/lib/actions";
 import { gameName, roundsSettings } from "@/lib/games";
@@ -93,7 +93,7 @@ export default function HistoryDetail() {
       <section className="relative overflow-hidden rounded-lg bg-brand-deep px-5 py-8 text-center text-on-brand-deep shadow-raised sm:py-12 anim-rise">
         <div className="hero-glow" />
         <div className="relative flex flex-col items-center gap-2">
-          <GameTile3D icon={game.icon} size="xl" tone="glass" className="mb-2" />
+          <GameEmblem game={game} size="xl" className="mb-2" />
           <span className="flex items-center gap-2 t-label opacity-90">
             <GameTitle game={game} />
             {session.is_demo && <DemoTag />}
