@@ -22,6 +22,7 @@ import {
   Trophy,
   Users,
   Volleyball,
+  Zap,
 } from "lucide-react";
 import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { GAME_KINDS, KIND_KEYS, gameKind, gameName } from "@/lib/games";
@@ -155,6 +156,8 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
       return <Building2 className={cls} strokeWidth={1.6} />;
     case "masks":
       return <Drama className={cls} strokeWidth={1.6} />;
+    case "bolt":
+      return <Zap className={cls} strokeWidth={1.6} />;
     case "ludo":
       return <LudoBoard className={cls} />;
     case "snakes":
@@ -279,7 +282,7 @@ export function GameTile3D({
   );
 }
 
-export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "marbles", "carrom", "city", "masks", "padel", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "marbles", "carrom", "city", "masks", "padel", "bolt", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
 
 export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
   const { lang } = usePrefs();

@@ -183,6 +183,15 @@ export const BUILTIN_GAMES: BuiltIn[] = [
     sort: 13,
     settings: { ...DEFAULT_ROUNDS, defaultMode: "teams", maxPlayers: 4, quickScores: [1], allowNegative: false, rulesNote: PADEL_NOTE },
   },
+  {
+    key: "flash",
+    name_en: "Flash",
+    name_ar: "فلاش",
+    engine: "rounds",
+    icon: "bolt",
+    sort: 14,
+    settings: { ...DEFAULT_ROUNDS, quickScores: [1, 5, 10, 20, 50], rulesNote: CARD_NOTE },
+  },
 ];
 
 export const isRounds = (s: unknown): s is RoundsSettings =>
@@ -213,7 +222,7 @@ export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset:
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 
-const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board", jackaroo: "board", carrom: "board", monopoly: "board", charades: "party", padel: "sports" };
+const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board", jackaroo: "board", carrom: "board", monopoly: "board", charades: "party", padel: "sports", flash: "cards" };
 
 export function gameKind(g: Pick<Game, "key" | "engine" | "settings"> | undefined): GameKind {
   if (!g) return "other";
