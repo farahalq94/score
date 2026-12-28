@@ -115,10 +115,10 @@ export function RoundsPlay({ session }: { session: Session }) {
               </div>
               <div className="h-5 t-delta">
                 {last != null && last !== 0 && (
-                  <span className={last > 0 ? "text-positive" : "text-negative"}>
+                  <bdi dir="ltr" className={last > 0 ? "text-positive" : "text-negative"}>
                     {last > 0 ? "▲ +" : "▼ −"}
                     {fmtNum(Math.abs(last))}
-                  </span>
+                  </bdi>
                 )}
               </div>
               {target != null && (
@@ -385,7 +385,7 @@ function EntryRow({
               onClick={() => onChange(String(n + q))}
               className="min-h-9 min-w-11 rounded-sm border border-divider px-2.5 num text-sm text-ink-muted transition-colors hover:border-brand hover:text-ink active:bg-brand-soft"
             >
-              +{fmtNum(q)}
+              <bdi dir="ltr">+{fmtNum(q)}</bdi>
             </button>
           ))}
           {value && (

@@ -65,6 +65,29 @@ function CardFan({ className }: { className?: string }) {
   );
 }
 
+/** A ludo board: four homes around a cross, with a token in each. */
+function LudoBoard({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+      <rect x="2.8" y="2.8" width="18.4" height="18.4" rx="3" />
+      <path d="M9.4 2.8v18.4M14.6 2.8v18.4M2.8 9.4h18.4M2.8 14.6h18.4" strokeWidth="1.3" />
+      {[6.1, 17.9].flatMap((x) => [6.1, 17.9].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="currentColor" stroke="none" />))}
+      <path d="M12 10.4l1.6 1.6-1.6 1.6-1.6-1.6z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+/** A ladder with a snake beside it. */
+function SnakeLadder({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M3.5 21V3M9.5 21V3M3.5 6.5h6M3.5 10.2h6M3.5 13.9h6M3.5 17.6h6" />
+      <path d="M18.6 5.2c-3.4-.6-5.2 1.2-4.6 3.2.8 2.6 6.6 2.2 6.6 5.4 0 3-6 2-6.4 4.8-.2 1.6 1.4 2.6 3.4 2.4" strokeWidth="2.3" />
+      <circle cx="19.2" cy="5" r="2" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function GameIcon({ icon, className }: { icon: string; className?: string }) {
   const cls = className?.includes("size-") ? className : cx("size-6", className);
   switch (icon) {
@@ -78,6 +101,10 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
       return <Spade className={cls} strokeWidth={1.6} />;
     case "fan":
       return <CardFan className={cls} />;
+    case "ludo":
+      return <LudoBoard className={cls} />;
+    case "snakes":
+      return <SnakeLadder className={cls} />;
     case "diamond":
       return <Diamond className={cls} strokeWidth={1.6} />;
     case "heart":
@@ -198,7 +225,7 @@ export function GameTile3D({
   );
 }
 
-export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
 
 export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
   const { lang } = usePrefs();
@@ -211,7 +238,7 @@ export function GameTitle({ game }: { game: Game | undefined }) {
   if (!game) return null;
   const other = lang === "ar" ? game.name_en : game.name_ar;
   return (
-    <span className="inline-flex items-baseline gap-2">
+    <span className="inline-flex flex-wrap items-baseline gap-x-2">
       <span>{gameName(game, lang)}</span>
       {other && other !== gameName(game, lang) && (
         <span className="t-caption text-ink-muted" lang={lang === "ar" ? "en" : "ar"}>

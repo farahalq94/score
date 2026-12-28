@@ -17,7 +17,8 @@ export function saveProfile(db: DB, input: { name?: string; avatar?: string | nu
 }
 
 export function ensureBuiltinGames(db: DB): DB {
-  const missing = BUILTIN_GAMES.filter((b) => !db.games.some((g) => g.key === b.key));
+  // someone may have typed the game in themselves before it was built in
+  const missing = BUILTIN_GAMES.filter((b) => !db.games.some((g) => g.key === b.key) && !findGameByName(db.games, b.name_en) && !findGameByName(db.games, b.name_ar));
   if (!missing.length) return db;
   const t = now();
   return {

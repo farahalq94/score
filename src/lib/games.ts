@@ -32,6 +32,9 @@ type BuiltIn = Pick<Game, "key" | "name_en" | "name_ar" | "engine" | "icon" | "s
 const CARD_NOTE =
   "Starter settings — open Games › Edit rules to set your house rules (scoring direction, target, teams).";
 
+const RACE_NOTE =
+  "Each round is one board: give the winner 1 point. Most points wins when you finish. Want points for second place too? Add them in the same round.";
+
 export const BUILTIN_GAMES: BuiltIn[] = [
   {
     key: "dominoes",
@@ -113,6 +116,24 @@ export const BUILTIN_GAMES: BuiltIn[] = [
         "Starter settings: the round winner gets the points left in the others' hands, first to 500 wins. Playing \"lowest total wins\" instead? Edit rules: set Lower wins and your own limit.",
     },
   },
+  {
+    key: "ludo",
+    name_en: "Ludo",
+    name_ar: "لودو",
+    engine: "rounds",
+    icon: "ludo",
+    sort: 7,
+    settings: { ...DEFAULT_ROUNDS, maxPlayers: 6, allowNegative: false, quickScores: [1, 2, 3], rulesNote: RACE_NOTE },
+  },
+  {
+    key: "snakes_ladders",
+    name_en: "Snakes and Ladders",
+    name_ar: "السلم والثعبان",
+    engine: "rounds",
+    icon: "snakes",
+    sort: 8,
+    settings: { ...DEFAULT_ROUNDS, modes: ["individual"], allowNegative: false, quickScores: [1, 2, 3], rulesNote: RACE_NOTE },
+  },
 ];
 
 export const isRounds = (s: unknown): s is RoundsSettings =>
@@ -143,7 +164,7 @@ export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset:
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 
-const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards" };
+const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board" };
 
 export function gameKind(g: Pick<Game, "key" | "engine" | "settings"> | undefined): GameKind {
   if (!g) return "other";
@@ -172,6 +193,7 @@ export const findGameByName = (games: Game[], name: string, exceptId?: string) =
 
 /** Arabic for the notes that ship with built-in games; notes people write are shown as written. */
 const NOTE_AR: Record<string, string> = {
+  [RACE_NOTE]: "كل جولة لعبة كاملة: عط الفايز نقطة وحدة، والأكثر نقاط يفوز لما تخلصون. تبون نقاط للمركز الثاني؟ أضفوها بنفس الجولة.",
   [CARD_NOTE]: "إعدادات مبدئية: افتح الألعاب › تعديل القوانين وحط قوانينكم (منو يفوز، والهدف، والفرق).",
   [(BUILTIN_GAMES[0].settings as RoundsSettings).rulesNote]: "أول من يوصل الهدف يفوز. تقدر تغيّر الهدف قبل ما تبدأ.",
   [(BUILTIN_GAMES[5].settings as RoundsSettings).rulesNote]:
