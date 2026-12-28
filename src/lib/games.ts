@@ -35,6 +35,10 @@ const CARD_NOTE =
 const RACE_NOTE =
   "Each round is one board: give the winner 1 point. Most points wins when you finish. Want points for second place too? Add them in the same round.";
 
+const PADEL_NOTE = "Each round is one set: give the side that won it 1 point. Most sets wins when you finish.";
+const CHARADES_NOTE = "Give a team 1 point for each word it guesses. Use the timer for each turn.";
+const CARROM_NOTE = "Each round is one board: enter the points its winner earned. To play up to a target, set it in the rules.";
+
 export const BUILTIN_GAMES: BuiltIn[] = [
   {
     key: "dominoes",
@@ -134,6 +138,51 @@ export const BUILTIN_GAMES: BuiltIn[] = [
     sort: 8,
     settings: { ...DEFAULT_ROUNDS, modes: ["individual"], allowNegative: false, quickScores: [1, 2, 3], rulesNote: RACE_NOTE },
   },
+  {
+    key: "jackaroo",
+    name_en: "Jackaroo",
+    name_ar: "جاكارو",
+    engine: "rounds",
+    icon: "marbles",
+    sort: 9,
+    settings: { ...DEFAULT_ROUNDS, defaultMode: "teams", maxPlayers: 6, quickScores: [1, 2, 3], allowNegative: false, rulesNote: RACE_NOTE },
+  },
+  {
+    key: "carrom",
+    name_en: "Carrom",
+    name_ar: "كيرم",
+    engine: "rounds",
+    icon: "carrom",
+    sort: 10,
+    settings: { ...DEFAULT_ROUNDS, maxPlayers: 4, quickScores: [1, 2, 3, 5, 10], allowNegative: false, rulesNote: CARROM_NOTE },
+  },
+  {
+    key: "monopoly",
+    name_en: "Monopoly",
+    name_ar: "مونوبولي",
+    engine: "rounds",
+    icon: "city",
+    sort: 11,
+    settings: { ...DEFAULT_ROUNDS, modes: ["individual"], quickScores: [1, 2, 3], allowNegative: false, rulesNote: RACE_NOTE },
+  },
+  {
+    key: "charades",
+    name_en: "Charades",
+    name_ar: "بدون كلام",
+    engine: "rounds",
+    icon: "masks",
+    sort: 12,
+    settings: { ...DEFAULT_ROUNDS, defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3], allowNegative: false, rulesNote: CHARADES_NOTE },
+  },
+  {
+    key: "padel",
+    name_en: "Padel",
+    name_ar: "بادل",
+    engine: "rounds",
+    icon: "padel",
+    sort: 13,
+    settings: { ...DEFAULT_ROUNDS, defaultMode: "teams", maxPlayers: 4, quickScores: [1], allowNegative: false, rulesNote: PADEL_NOTE },
+  },
 ];
 
 export const isRounds = (s: unknown): s is RoundsSettings =>
@@ -164,7 +213,7 @@ export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset:
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 
-const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board" };
+const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board", jackaroo: "board", carrom: "board", monopoly: "board", charades: "party", padel: "sports" };
 
 export function gameKind(g: Pick<Game, "key" | "engine" | "settings"> | undefined): GameKind {
   if (!g) return "other";
@@ -193,6 +242,9 @@ export const findGameByName = (games: Game[], name: string, exceptId?: string) =
 
 /** Arabic for the notes that ship with built-in games; notes people write are shown as written. */
 const NOTE_AR: Record<string, string> = {
+  [PADEL_NOTE]: "كل جولة مجموعة وحدة (سِت): عط الفريق الفايز فيها نقطة. الأكثر فوزاً بالمجموعات يفوز لما تخلصون.",
+  [CHARADES_NOTE]: "عط الفريق نقطة على كل كلمة يعرفها. استخدم المؤقت لكل دور.",
+  [CARROM_NOTE]: "كل جولة لعبة وحدة: اكتب النقاط اللي كسبها الفايز. تلعبون لين رقم معين؟ حطه في القوانين.",
   [RACE_NOTE]: "كل جولة لعبة كاملة: عط الفايز نقطة وحدة، والأكثر نقاط يفوز لما تخلصون. تبون نقاط للمركز الثاني؟ أضفوها بنفس الجولة.",
   [CARD_NOTE]: "إعدادات مبدئية: افتح الألعاب › تعديل القوانين وحط قوانينكم (منو يفوز، والهدف، والفرق).",
   [(BUILTIN_GAMES[0].settings as RoundsSettings).rulesNote]: "أول من يوصل الهدف يفوز. تقدر تغيّر الهدف قبل ما تبدأ.",

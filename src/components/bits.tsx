@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Building2,
   ChessKnight,
   CircleQuestionMark,
   Club,
@@ -8,6 +9,7 @@ import {
   Crown,
   Diamond,
   Dices,
+  Drama,
   Gamepad2,
   Heart,
   House,
@@ -88,6 +90,48 @@ function SnakeLadder({ className }: { className?: string }) {
   );
 }
 
+/** Marbles around a star-shaped board. */
+function Marbles({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+      <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" />
+      {[[12, 6], [18, 12], [12, 18], [6, 12]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="1.5" fill="currentColor" stroke="none" />
+      ))}
+      <circle cx="12" cy="12" r="1.9" />
+    </svg>
+  );
+}
+
+/** A carrom board: four corner pockets and the coins in the middle. */
+function CarromBoard({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+      <rect x="2.8" y="2.8" width="18.4" height="18.4" rx="2.4" />
+      {[5.9, 18.1].flatMap((x) => [5.9, 18.1].map((y) => <circle key={`${x}-${y}`} cx={x} cy={y} r="1.6" fill="currentColor" stroke="none" />))}
+      <circle cx="12" cy="12" r="3.8" />
+      <circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none" />
+      <path d="M9 5.9h6M9 18.1h6M5.9 9v6M18.1 9v6" strokeWidth="1.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+/** A padel racket and its ball. */
+function PadelRacket({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <g transform="rotate(40 12 12)">
+        <rect x="6.2" y="0.8" width="11.6" height="13.4" rx="5.6" />
+        <path d="M9.6 13.8L12 17l2.4-3.2M12 17v6" />
+        {[[12, 5], [9.6, 7.5], [14.4, 7.5], [12, 10]].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="0.95" fill="currentColor" stroke="none" />
+        ))}
+      </g>
+      <circle cx="19" cy="18.6" r="2.2" />
+    </svg>
+  );
+}
+
 export function GameIcon({ icon, className }: { icon: string; className?: string }) {
   const cls = className?.includes("size-") ? className : cx("size-6", className);
   switch (icon) {
@@ -101,6 +145,16 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
       return <Spade className={cls} strokeWidth={1.6} />;
     case "fan":
       return <CardFan className={cls} />;
+    case "marbles":
+      return <Marbles className={cls} />;
+    case "carrom":
+      return <CarromBoard className={cls} />;
+    case "padel":
+      return <PadelRacket className={cls} />;
+    case "city":
+      return <Building2 className={cls} strokeWidth={1.6} />;
+    case "masks":
+      return <Drama className={cls} strokeWidth={1.6} />;
     case "ludo":
       return <LudoBoard className={cls} />;
     case "snakes":
@@ -225,7 +279,7 @@ export function GameTile3D({
   );
 }
 
-export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "marbles", "carrom", "city", "masks", "padel", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
 
 export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
   const { lang } = usePrefs();
