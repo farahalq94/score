@@ -11,6 +11,9 @@ import { PREF_LANG } from "./prefs";
 interface StoreValue {
   db: DB;
   ready: boolean;
+  /** The data couldn't be loaded (e.g. no connection), so nothing can be shown or edited yet. */
+  loadFailed: boolean;
+  retry: () => void;
   backend: "local" | "supabase";
   authed: boolean;
   email: string | null;
@@ -48,12 +51,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [db, setDb] = useState<DB>(emptyDB);
   const dbRef = useRef<DB>(db);
   const [ready, setReady] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [auth, setAuth] = useState<AuthSession | null>(null);
   const [authChecked, setAuthChecked] = useState(!supabaseConfigured);
   const [pending, setPending] = useState(0);
   const [toasts, setToasts] = useState<StoreValue["toasts"]>([]);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const lastWrite = useRef(0);
+  const writing = useRef(0);
 
   const toast = useCallback((msg: string, kind: "ok" | "error" = "ok") => {
     const id = Date.now() + Math.random();
@@ -66,6 +72,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const ops = diff(prev, next);
       if (!ops.length) return;
       setPending((n) => n + 1);
+      writing.current += 1;
       lastWrite.current = Date.now();
       queue.current = queue.current
         .then(() => adapter.apply(ops, next))
@@ -80,6 +87,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         })
         .finally(() => {
           lastWrite.current = Date.now();
+          writing.current -= 1;
           setPending((n) => n - 1);
         });
     },
@@ -130,37 +138,60 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     let alive = true;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- show the loader while (re)loading data
     setReady(false);
+    setLoadFailed(false);
     load()
       .catch((e) => {
         console.error(e);
-        toast(String(e?.message ?? e), "error");
+        if (alive) setLoadFailed(true);
       })
       .finally(() => alive && setReady(true));
     return () => {
       alive = false;
     };
-  }, [authChecked, authed, userId, load, toast]);
+  }, [authChecked, authed, userId, load, attempt]);
+
+  // try again by itself once the connection is back
+  useEffect(() => {
+    if (!loadFailed) return;
+    const again = () => setAttempt((n) => n + 1);
+    window.addEventListener("online", again);
+    return () => window.removeEventListener("online", again);
+  }, [loadFailed]);
 
   // realtime refresh when another device changes something
   useEffect(() => {
     if (!supabaseConfigured || !userId) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let alive = true;
+    // Never replace the screen while our own changes are still being saved, but
+    // don't drop the news either: wait, then refresh.
+    const refresh = async () => {
+      const busy = () => writing.current > 0 || Date.now() - lastWrite.current < 1500;
+      if (busy()) return schedule();
+      const before = dbRef.current;
+      try {
+        const fresh = await adapter.load();
+        if (!alive) return;
+        if (busy() || dbRef.current !== before) return schedule(); // edited while loading
+        dbRef.current = fresh;
+        setDb(fresh);
+      } catch {}
+    };
+    const schedule = () => {
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 900);
+    };
     const ch = supabase()
       .channel("db-changes")
-      .on("postgres_changes", { event: "*", schema: "public" }, () => {
-        clearTimeout(timer);
-        timer = setTimeout(async () => {
-          if (Date.now() - lastWrite.current < 2500) return; // our own write echoing back
-          try {
-            const fresh = await adapter.load();
-            dbRef.current = fresh;
-            setDb(fresh);
-          } catch {}
-        }, 900);
-      })
+      .on("postgres_changes", { event: "*", schema: "public" }, schedule)
       .subscribe();
+    // phones pause the connection in the background, so catch up on return
+    const onVisible = () => document.visibilityState === "visible" && schedule();
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
+      alive = false;
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       supabase().removeChannel(ch);
     };
   }, [userId, adapter]);
@@ -169,6 +200,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     () => ({
       db,
       ready,
+      loadFailed,
+      retry: () => setAttempt((n) => n + 1),
       backend: adapter.kind,
       authed,
       email: auth?.user.email ?? null,
@@ -183,7 +216,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       toast,
       toasts,
     }),
-    [db, ready, adapter.kind, authed, auth, pending, commit, load, toast, toasts],
+    [db, ready, loadFailed, adapter.kind, authed, auth, pending, commit, load, toast, toasts],
   );
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

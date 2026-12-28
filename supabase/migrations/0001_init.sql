@@ -1,4 +1,4 @@
--- Diwaniya Scores — initial schema
+-- Score — initial schema
 -- Every row belongs to the signed-in account (owner_id = auth.uid()).
 -- Row Level Security keeps each account's players, groups and games private.
 -- Run this in the Supabase SQL editor (or `supabase db push`).
@@ -149,11 +149,16 @@ create table if not exists public.round_scores (
 create index if not exists round_scores_round on public.round_scores (round_id);
 create index if not exists round_scores_session on public.round_scores (session_id);
 
+create index if not exists group_members_player on public.group_members (player_id);
+create index if not exists session_players_team on public.session_players (team_id);
+create index if not exists round_scores_team on public.round_scores (team_id);
+create index if not exists round_scores_player on public.round_scores (player_id);
+
 -- ---------------------------------------------------------------------------
 -- updated_at trigger
 -- ---------------------------------------------------------------------------
 create or replace function public.touch_updated_at() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = '' as $$
 begin
   new.updated_at = now();
   return new;
@@ -180,7 +185,11 @@ begin
     execute format('alter table public.%I enable row level security', t);
     execute format('drop policy if exists "owner access" on public.%I', t);
     execute format('create policy "owner access" on public.%I for all to authenticated
-                    using (owner_id = auth.uid()) with check (owner_id = auth.uid())', t);
+                    using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()))', t);
+    -- signed-in accounts only; visitors get nothing
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select, insert, update, delete on public.%I to authenticated', t);
+    execute format('create index if not exists %1$s_owner on public.%1$s (owner_id)', t);
   end loop;
 end $$;
 

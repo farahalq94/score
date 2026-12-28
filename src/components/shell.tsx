@@ -24,7 +24,7 @@ import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
 import { DominoGlyph } from "./bits";
-import { Button, ConfirmProvider, Field, Input, Loader, Modal, cx } from "./ui";
+import { Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
 
 const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
   { href: "/", key: "navHome", icon: House },
@@ -224,7 +224,7 @@ function AuthScreen() {
     setMsg(null);
     const auth = supabase().auth;
     const { error, data } =
-      mode === "in" ? await auth.signInWithPassword({ email, password }) : await auth.signUp({ email, password });
+      mode === "in" ? await auth.signInWithPassword({ email, password }) : await auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
     setBusy(false);
     if (error) setMsg(error.message);
     else if (mode === "up" && !data.session) setMsg(t("checkEmail"));
@@ -270,7 +270,8 @@ function AuthScreen() {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { authed, ready } = useStore();
+  const { authed, ready, loadFailed, retry } = useStore();
+  const { t } = usePrefs();
   if (supabaseConfigured && !authed)
     return (
       <>
@@ -285,7 +286,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <MobileBar />
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
-            {ready ? children : <Loader />}
+            {!ready ? (
+              <Loader />
+            ) : loadFailed ? (
+              <EmptyState
+                title={t("loadFailedTitle")}
+                body={t("loadFailedBody")}
+                action={
+                  <Button variant="primary" onClick={retry}>
+                    {t("tryAgain")}
+                  </Button>
+                }
+              />
+            ) : (
+              children
+            )}
           </main>
         </div>
       </div>

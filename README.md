@@ -98,8 +98,16 @@ engine: add a value to `engine` in the schema and types, a summary branch in
 The production build is an installable web app (PWA): it has its own icon, opens
 full screen and works offline. Settings › Install the app shows how on each device.
 
+- Fully offline use is for local mode. With Supabase the app opens offline, but games need a connection.
 - It must be served over HTTPS (localhost is the exception).
 - Offline support (`public/sw.js`) is only registered in production: `npm run build && npm start`.
 - In local mode, data belongs to one browser and one address. On iPhone the installed
   app doesn't share data with Safari. Add the Supabase keys to sync.
 - To change the icon, edit and run `node scripts/make-icons.mjs`.
+
+## Hosting
+
+- Live: https://score-kohl-theta.vercel.app (pushes to `main` deploy automatically).
+- Database: Supabase project `score`. The schema is `supabase/migrations/0001_init.sql`.
+- In Supabase › Authentication › URL Configuration, the Site URL must be the live address,
+  or the links in confirmation emails won't open the app.
