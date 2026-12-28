@@ -1,0 +1,295 @@
+"use client";
+
+import {
+  ChartNoAxesColumn,
+  Cloud,
+  Dices,
+  Ellipsis,
+  HardDrive,
+  History,
+  House,
+  Languages,
+  Moon,
+  Plus,
+  Settings,
+  Sun,
+  User,
+  Users,
+} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { supabase } from "@/lib/store/adapters";
+import { usePrefs } from "@/lib/store/prefs";
+import { supabaseConfigured, useStore } from "@/lib/store/store";
+import type { Key } from "@/lib/i18n";
+import { DominoGlyph } from "./bits";
+import { Button, ConfirmProvider, Field, Input, Loader, Modal, cx } from "./ui";
+
+const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }[] = [
+  { href: "/", key: "navHome", icon: House },
+  { href: "/history", key: "navHistory", icon: History },
+  { href: "/leaderboards", key: "navLeaderboards", icon: ChartNoAxesColumn },
+  { href: "/players", key: "navPlayers", icon: User },
+  { href: "/groups", key: "navGroups", icon: Users },
+  { href: "/games", key: "navGames", icon: Dices },
+  { href: "/settings", key: "navSettings", icon: Settings },
+];
+
+const isActive = (path: string, href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+
+export function Logo({ compact }: { compact?: boolean }) {
+  const { t, lang } = usePrefs();
+  return (
+    <Link href="/" className="flex items-center gap-2.5 rounded-md">
+      <span className="flex size-10 items-center justify-center rounded-md bg-brand-deep text-on-brand-deep">
+        <DominoGlyph className="h-7" a={6} b={5} />
+      </span>
+      {!compact && (
+        <span className="leading-tight">
+          <span className="block font-medium">{t("appName")}</span>
+          <span className="block t-caption text-ink-muted" lang={lang === "ar" ? "en" : "ar"}>{lang === "ar" ? "Score" : "سكور"}</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+function PrefToggles() {
+  const { lang, setLang, theme, setTheme, t } = usePrefs();
+  return (
+    <div className="flex gap-2">
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+        icon={<Languages className="size-4" />}
+        aria-label={t("language")}
+      >
+        {lang === "ar" ? "English" : "العربية"}
+      </Button>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+        icon={theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
+        aria-label={t("theme")}
+      >
+        {theme === "dark" ? t("themeLight") : t("themeDark")}
+      </Button>
+    </div>
+  );
+}
+
+function Sidebar() {
+  const { t } = usePrefs();
+  const { backend, saving } = useStore();
+  const path = usePathname();
+  return (
+    <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-e border-divider bg-surface-100 px-4 py-6 lg:flex">
+      <Logo />
+      <Button variant="primary" size="lg" href="/play/new" icon={<Plus className="size-5" />}>
+        {t("quickStart")}
+      </Button>
+      <nav className="flex flex-col gap-1">
+        {NAV.map(({ href, key, icon: Icon }) => {
+          const active = isActive(path, href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cx(
+                "flex min-h-11 items-center gap-3 rounded-md px-3 t-label transition-colors",
+                active ? "bg-brand-soft text-ink" : "text-ink-muted hover:bg-surface-200 hover:text-ink",
+              )}
+            >
+              <Icon className={cx("size-5", active && "text-brand")} strokeWidth={1.8} />
+              {t(key)}
+            </Link>
+          );
+        })}
+      </nav>
+      <div className="mt-auto flex flex-col gap-3">
+        <PrefToggles />
+        <div className="flex items-center gap-2 px-3 t-caption text-ink-muted">
+          {backend === "supabase" ? <Cloud className="size-4" /> : <HardDrive className="size-4" />}
+          <span>{backend === "supabase" ? "Supabase" : t("localBanner")}</span>
+          {saving && <span className="ms-auto size-2 rounded-full bg-brand pip-pulse" aria-label="saving" />}
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+function MobileBar() {
+  const { t } = usePrefs();
+  const path = usePathname();
+  const [more, setMore] = useState(false);
+  const items = [NAV[0], NAV[3], null, NAV[1], NAV[2]];
+  return (
+    <>
+      <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-divider bg-surface-100/85 px-4 py-2.5 backdrop-blur-lg lg:hidden">
+        <Logo />
+        <button
+          type="button"
+          onClick={() => setMore(true)}
+          className="flex size-11 items-center justify-center rounded-md hover:bg-surface-300"
+          aria-label={t("more")}
+        >
+          <Ellipsis className="size-6" />
+        </button>
+      </header>
+      <nav
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 items-end border-t border-divider bg-surface-200/92 px-2 pb-[max(8px,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-lg lg:hidden"
+        aria-label="Main"
+      >
+        {items.map((it, i) =>
+          it ? (
+            <Link
+              key={it.href}
+              href={it.href}
+              aria-current={isActive(path, it.href) ? "page" : undefined}
+              className={cx(
+                "flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-md text-[11px] font-medium",
+                isActive(path, it.href) ? "text-brand" : "text-ink-muted",
+              )}
+            >
+              <it.icon className="size-5" strokeWidth={1.8} />
+              <span className="truncate max-w-full">{t(it.key)}</span>
+            </Link>
+          ) : (
+            <Link
+              key={i}
+              href="/play/new"
+              aria-label={t("navPlay")}
+              className="mx-auto -mt-6 flex size-14 items-center justify-center rounded-full bg-brand text-on-brand shadow-glow active:scale-95 transition-transform"
+            >
+              <Plus className="size-7" />
+            </Link>
+          ),
+        )}
+      </nav>
+      <Modal open={more} onClose={() => setMore(false)} title={t("more")}>
+        <div className="grid grid-cols-2 gap-2">
+          {NAV.slice(4).concat(NAV[2]).map(({ href, key, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => setMore(false)}
+              className="flex min-h-14 items-center gap-3 rounded-md bg-surface-300 px-4 t-label"
+            >
+              <Icon className="size-5 text-brand" />
+              {t(key)}
+            </Link>
+          ))}
+        </div>
+        <div className="mt-4">
+          <PrefToggles />
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function Toasts() {
+  const { toasts } = useStore();
+  return (
+    <div className="no-print pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
+      {toasts.map((t) => (
+        <div
+          key={t.id}
+          className={cx(
+            "anim-rise rounded-md px-4 py-2.5 t-label shadow-raised",
+            t.kind === "error" ? "bg-negative text-white" : "bg-ink text-surface-100",
+          )}
+        >
+          {t.msg}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function AuthScreen() {
+  const { t } = usePrefs();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    setMsg(null);
+    const auth = supabase().auth;
+    const { error, data } =
+      mode === "in" ? await auth.signInWithPassword({ email, password }) : await auth.signUp({ email, password });
+    setBusy(false);
+    if (error) setMsg(error.message);
+    else if (mode === "up" && !data.session) setMsg(t("checkEmail"));
+  };
+  return (
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden p-6">
+      <div className="hero-glow" />
+      <form onSubmit={submit} className="glass relative w-full max-w-sm rounded-lg p-6 sm:p-8 anim-rise">
+        <Logo />
+        <h1 className="t-h1 mt-8">{mode === "in" ? t("signIn") : t("signUp")}</h1>
+        <p className="text-ink-muted mb-6">{t("authSub")}</p>
+        <div className="flex flex-col gap-4">
+          <Field label={t("email")}>
+            {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+          </Field>
+          <Field label={t("password")}>
+            {(id) => (
+              <Input
+                id={id}
+                type="password"
+                autoComplete={mode === "in" ? "current-password" : "new-password"}
+                minLength={6}
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            )}
+          </Field>
+          {msg && <p className="t-caption text-ink-muted">{msg}</p>}
+          <Button type="submit" variant="primary" size="lg" disabled={busy}>
+            {mode === "in" ? t("signIn") : t("signUp")}
+          </Button>
+          <button type="button" className="t-label text-brand min-h-11" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+            {mode === "in" ? t("noAccount") : t("haveAccount")}
+          </button>
+        </div>
+        <div className="mt-4 border-t border-divider pt-4">
+          <PrefToggles />
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export function AppShell({ children }: { children: React.ReactNode }) {
+  const { authed, ready } = useStore();
+  if (supabaseConfigured && !authed)
+    return (
+      <>
+        <AuthScreen />
+        <Toasts />
+      </>
+    );
+  return (
+    <ConfirmProvider>
+      <div className="flex min-h-dvh">
+        <Sidebar />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <MobileBar />
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-32 pt-6 sm:px-6 lg:px-10 lg:pb-16 lg:pt-10">
+            {ready ? children : <Loader />}
+          </main>
+        </div>
+      </div>
+      <Toasts />
+    </ConfirmProvider>
+  );
+}

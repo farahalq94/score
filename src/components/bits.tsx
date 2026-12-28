@@ -1,0 +1,260 @@
+"use client";
+
+import {
+  ChessKnight,
+  Club,
+  Coffee,
+  Crown,
+  Diamond,
+  Dices,
+  Gamepad2,
+  Heart,
+  House,
+  Spade,
+  Sparkles,
+  Star,
+  Target,
+  Tent,
+  Trophy,
+  Users,
+} from "lucide-react";
+import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
+import { gameName } from "@/lib/games";
+import { usePrefs } from "@/lib/store/prefs";
+import type { Game } from "@/lib/types";
+import { cx } from "./ui";
+
+/** A domino tile: two halves with pips — the system's signature motif. */
+export function DominoGlyph({ className, a = 6, b = 3 }: { className?: string; a?: number; b?: number }) {
+  const L: Record<number, [number, number][]> = {
+    1: [[1, 1]],
+    2: [[0, 0], [2, 2]],
+    3: [[0, 0], [1, 1], [2, 2]],
+    4: [[0, 0], [2, 0], [0, 2], [2, 2]],
+    5: [[0, 0], [2, 0], [1, 1], [0, 2], [2, 2]],
+    6: [[0, 0], [0, 1], [0, 2], [2, 0], [2, 1], [2, 2]],
+  };
+  const half = (n: number, oy: number) =>
+    (L[n] ?? []).map(([x, y], i) => <circle key={`${oy}-${i}`} cx={5.5 + x * 3.5} cy={oy + 2.5 + y * 3} r={1.15} fill="currentColor" />);
+  return (
+    <svg viewBox="0 0 18 26" className={className} fill="none" aria-hidden>
+      <rect x="1" y="1" width="16" height="24" rx="3.5" stroke="currentColor" strokeWidth="1.6" />
+      <line x1="4" y1="13" x2="14" y2="13" stroke="currentColor" strokeWidth="1.4" />
+      {half(a, 1.6)}
+      {half(b, 14.2)}
+    </svg>
+  );
+}
+
+/** Two fanned playing cards (used for shedding card games). */
+function CardFan({ className }: { className?: string }) {
+  const maskId = `card-fan-${useId().replace(/:/g, "")}`;
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden>
+      <mask id={maskId}>
+        <rect width="24" height="24" fill="white" />
+        <rect x="10.5" y="3.5" width="10" height="15" rx="2" transform="rotate(12 15.5 11)" fill="black" stroke="black" strokeWidth="3.2" />
+      </mask>
+      <rect x="3.2" y="5.5" width="10" height="15" rx="2" transform="rotate(-14 8.2 13)" mask={`url(#${maskId})`} />
+      <rect x="10.5" y="3.5" width="10" height="15" rx="2" transform="rotate(12 15.5 11)" />
+      <ellipse cx="15.5" cy="11" rx="2.4" ry="3.8" transform="rotate(42 15.5 11)" />
+    </svg>
+  );
+}
+
+export function GameIcon({ icon, className }: { icon: string; className?: string }) {
+  const cls = cx("size-6", className);
+  switch (icon) {
+    case "dominoes":
+      return <DominoGlyph className={cls} />;
+    case "chess":
+      return <ChessKnight className={cls} strokeWidth={1.6} />;
+    case "cards":
+      return <Club className={cls} strokeWidth={1.6} />;
+    case "spade":
+      return <Spade className={cls} strokeWidth={1.6} />;
+    case "fan":
+      return <CardFan className={cls} />;
+    case "diamond":
+      return <Diamond className={cls} strokeWidth={1.6} />;
+    case "heart":
+      return <Heart className={cls} strokeWidth={1.6} />;
+    case "target":
+      return <Target className={cls} strokeWidth={1.6} />;
+    case "trophy":
+      return <Trophy className={cls} strokeWidth={1.6} />;
+    case "crown":
+      return <Crown className={cls} strokeWidth={1.6} />;
+    default:
+      return <Dices className={cls} strokeWidth={1.6} />;
+  }
+}
+
+// ----------------------------------------------------------- 3D game tile
+
+const TILE_SIZES = {
+  sm: { box: "size-11", icon: "size-6", depth: 5 },
+  md: { box: "size-12", icon: "size-6", depth: 6 },
+  lg: { box: "size-14", icon: "size-8", depth: 7 },
+  xl: { box: "size-20", icon: "size-11", depth: 9 },
+} as const;
+
+const TILE_TONES = {
+  deep: "tile3d--deep",
+  soft: "tile3d--soft",
+  muted: "tile3d--muted",
+  glass: "tile3d--glass",
+} as const;
+
+/**
+ * A game's emblem as a small 3D block: it rests at a slight angle, follows
+ * the pointer (tilt + moving highlight), and flips with a bounce when tapped.
+ * Taps still reach the link or button around it. Motion is skipped for
+ * people who ask for reduced motion.
+ */
+export function GameTile3D({
+  icon,
+  size = "lg",
+  tone = "deep",
+  className,
+}: {
+  icon: string;
+  size?: keyof typeof TILE_SIZES;
+  tone?: keyof typeof TILE_TONES;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const s = TILE_SIZES[size];
+  const still = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const tilt = (e: ReactPointerEvent<HTMLSpanElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType !== "mouse" || still()) return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width; // 0..1
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--rx", `${(0.5 - y) * 34}deg`);
+    el.style.setProperty("--ry", `${(x - 0.5) * 38}deg`);
+    el.style.setProperty("--mx", `${x * 100}%`);
+    el.style.setProperty("--my", `${y * 100}%`);
+    el.dataset.active = "";
+  };
+  const rest = () => {
+    const el = ref.current;
+    if (!el) return;
+    for (const v of ["--rx", "--ry", "--mx", "--my"]) el.style.removeProperty(v);
+    delete el.dataset.active;
+  };
+  const flip = () => {
+    const el = ref.current;
+    if (!el || still()) return;
+    el.classList.remove("tile3d--flip");
+    void el.offsetWidth; // restart the animation on repeated taps
+    el.classList.add("tile3d--flip");
+  };
+
+  return (
+    <span
+      ref={ref}
+      aria-hidden
+      className={cx("tile3d rounded-md", s.box, TILE_TONES[tone], className)}
+      style={{ "--depth": `${s.depth}px` } as CSSProperties}
+      onPointerMove={tilt}
+      onPointerLeave={rest}
+      onPointerDown={flip}
+      onAnimationEnd={(e) => e.currentTarget.classList.remove("tile3d--flip")}
+    >
+      <span className="tile3d__body">
+        <span className="tile3d__shadow" />
+        {[1, 2, 3, 4].map((i) => (
+          <span key={i} className="tile3d__side" style={{ "--i": i } as CSSProperties} />
+        ))}
+        <span className="tile3d__face">
+          <span className="tile3d__gloss" />
+        </span>
+        <span className="tile3d__icon tile3d__icon--shade">
+          <GameIcon icon={icon} className={s.icon} />
+        </span>
+        <span className="tile3d__icon">
+          <GameIcon icon={icon} className={s.icon} />
+        </span>
+      </span>
+    </span>
+  );
+}
+
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "diamond", "heart", "dice", "target", "trophy", "crown"];
+
+export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
+  const { lang } = usePrefs();
+  return <span className={className}>{gameName(game, lang)}</span>;
+}
+
+/** Shows both scripts: the current language first, the other quieter. */
+export function GameTitle({ game }: { game: Game | undefined }) {
+  const { lang } = usePrefs();
+  if (!game) return null;
+  const other = lang === "ar" ? game.name_en : game.name_ar;
+  return (
+    <span className="inline-flex items-baseline gap-2">
+      <span>{gameName(game, lang)}</span>
+      {other && other !== gameName(game, lang) && (
+        <span className="t-caption text-ink-muted" lang={lang === "ar" ? "en" : "ar"}>
+          {other}
+        </span>
+      )}
+    </span>
+  );
+}
+
+// ----------------------------------------------------------- groups
+export const GROUP_COLORS: Record<string, string> = {
+  brand: "var(--brand)",
+  accent: "var(--accent)",
+  periwinkle: "var(--glow-periwinkle)",
+  lilac: "var(--glow-lilac)",
+  positive: "var(--positive)",
+  negative: "var(--negative)",
+};
+
+export const GROUP_ICONS = ["users", "home", "coffee", "sparkles", "tent", "gamepad", "trophy", "star", "heart"];
+
+export function GroupIcon({ icon, className }: { icon: string; className?: string }) {
+  const cls = cx("size-5", className);
+  const p = { className: cls, strokeWidth: 1.8 };
+  switch (icon) {
+    case "home":
+      return <House {...p} />;
+    case "coffee":
+      return <Coffee {...p} />;
+    case "sparkles":
+      return <Sparkles {...p} />;
+    case "tent":
+      return <Tent {...p} />;
+    case "gamepad":
+      return <Gamepad2 {...p} />;
+    case "trophy":
+      return <Trophy {...p} />;
+    case "star":
+      return <Star {...p} />;
+    case "heart":
+      return <Heart {...p} />;
+    default:
+      return <Users {...p} />;
+  }
+}
+
+export function GroupBadge({ color, icon, size = 40 }: { color: string; icon: string; size?: number }) {
+  return (
+    <span
+      className="relative inline-flex shrink-0 items-center justify-center rounded-md text-ink"
+      style={{ width: size, height: size }}
+    >
+      <span className="absolute inset-0 rounded-md opacity-30" style={{ background: GROUP_COLORS[color] ?? GROUP_COLORS.brand }} />
+      <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full" style={{ background: GROUP_COLORS[color] ?? GROUP_COLORS.brand }} />
+      <span className="relative text-ink">
+        <GroupIcon icon={icon} />
+      </span>
+    </span>
+  );
+}
