@@ -149,3 +149,13 @@ full screen and works offline. Settings › Install the app shows how on each de
 - Database: Supabase project `score`. The schema is in `supabase/migrations/`.
 - In Supabase › Authentication › URL Configuration, the Site URL must be the live address,
   or the links in confirmation emails won't open the app.
+
+## Backups
+
+`scripts/backup.mjs` saves a complete copy of the database (accounts included) to `~/Game Night backups`. launchd runs it daily at 21:00 (`~/Library/LaunchAgents/com.gamenight.backup.plist`) and at login; the newest 60 copies are kept. It needs a Supabase secret key in the macOS Keychain, saved with:
+
+```bash
+security add-generic-password -U -a supabase -s game-night-backup -w
+```
+
+To restore, create a new Supabase project, run every file in `supabase/migrations` in order, then run the output of `node scripts/restore.mjs "<copy>.json.gz" > restore.sql`. The copies contain private data: don't commit or share them.
