@@ -411,7 +411,6 @@ a:hover > .logo { transform: rotate(-10deg) scale(1.08); }
   touch-action: manipulation;
 }
 .dice-row { --die: 92px; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px 36px; max-width: 460px; }
-.dice-row--small { --die: 68px; max-width: 330px; }
 .die { position: relative; width: var(--die); height: var(--die); perspective: 700px; }
 .die__shadow { position: absolute; inset: 72% 2% -14%; border-radius: 50%; background: rgb(0 0 0 / 0.38); filter: blur(8px); }
 .die__tilt,

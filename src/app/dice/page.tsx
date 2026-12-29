@@ -20,10 +20,6 @@ const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0,
 const COLORS = [
   { face: "#fff6e6", pip: "#7a1530" },
   { face: "#ffd257", pip: "#4a0d20" },
-  { face: "#e0305f", pip: "#fff6e6" },
-  { face: "#39a9e0", pip: "#ffffff" },
-  { face: "#2fa866", pip: "#ffffff" },
-  { face: "#ff8a3d", pip: "#4a0d20" },
 ];
 const ROLL_MS = 1100;
 
@@ -53,7 +49,7 @@ const thrown = (d: Die): Die => {
   const next = (from: number, to: number, turns: number) => (Math.floor(from / 360) + turns) * 360 + to;
   return { value, x: next(d.x, x, 2 + (fair() % 2)), y: next(d.y, y, 2 + (fair() % 3)), lean: (fair() - 3.5) * 5 };
 };
-const START: Die[] = [5, 3, 6, 2, 4, 1].map((value) => ({ value, x: SHOW[value][0], y: SHOW[value][1], lean: 0 }));
+const START: Die[] = [5, 3].map((value) => ({ value, x: SHOW[value][0], y: SHOW[value][1], lean: 0 }));
 
 export default function DicePage() {
   const { t, fmtNum } = usePrefs();
@@ -95,12 +91,12 @@ export default function DicePage() {
         <Segmented
           value={String(count)}
           onChange={(v) => !rolling && setCount(Number(v))}
-          options={[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: fmtNum(n) }))}
+          options={[1, 2].map((n) => ({ value: String(n), label: fmtNum(n) }))}
         />
       </div>
 
       <button type="button" onClick={roll} aria-label={t("rollDice")} aria-disabled={rolling} className="dice-table" dir="ltr">
-        <span className={cx("dice-row", count > 3 && "dice-row--small")}>
+        <span className="dice-row">
           {dice.slice(0, count).map((d, i) => (
             <span key={i} className={cx("die", rolling && "die--toss")} style={{ "--i": i, "--lean": `${d.lean}deg` } as CSSProperties}>
               <span className="die__shadow" />
@@ -130,7 +126,7 @@ export default function DicePage() {
           <div className="anim-pop">
             {count > 1 && <div className="t-label text-ink-muted">{t("diceTotal")}</div>}
             <div className="t-score-xl">{fmtNum(total(shown))}</div>
-            {same && <div className="t-label text-brand">{t(count === 2 ? "diceDouble" : "diceAllSame")}</div>}
+            {same && <div className="t-label text-brand">{t("diceDouble")}</div>}
           </div>
         ) : (
           <p className="text-ink-muted">{t(rolling ? "diceRolling" : "diceTap")}</p>
