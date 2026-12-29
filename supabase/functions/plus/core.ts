@@ -1,4 +1,4 @@
-// Score Plus payments through Tap (https://developers.tap.company).
+// Game Night Plus payments through Tap (https://developers.tap.company).
 //
 //   POST /plus           {action:"checkout"}           signed-in → {url} of Tap's payment page
 //   POST /plus           {action:"confirm", charge}    signed-in → {status} after coming back
@@ -95,7 +95,7 @@ export async function handle(req: Request, env: Env, db: Backend): Promise<Respo
         body: JSON.stringify({
           amount: price,
           currency,
-          description: "Score Plus - 1 year",
+          description: "Game Night Plus - 1 year",
           customer: { first_name: (await db.profileName(user.id)) || "Player", email: user.email },
           source: { id: "src_all" },
           reference: { transaction: paymentId, order: paymentId, idempotent: paymentId },

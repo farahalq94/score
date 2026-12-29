@@ -2,11 +2,12 @@
 
 import { ChevronDown, Eye, EyeOff, Play, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { GAME_ICONS, GameEmblem, GameTile3D, KindPicker } from "@/components/bits";
+import { GAME_ICONS, GameEmblem, GameTile3D, KindPicker, PlusTag } from "@/components/bits";
 import { RulesEditor } from "@/components/rules-editor";
 import { Button, Chip, Field, IconButton, Input, Modal, PageHeader, cx, useConfirm } from "@/components/ui";
 import { deleteGame, saveGame } from "@/lib/actions";
 import { DEFAULT_ROUNDS, GAME_KINDS, KIND_KEYS, findGameByName, gameKind, gameName, isRounds, kindRules, noteText, roundsSettings } from "@/lib/games";
+import { usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import type { ChessSettings, Game, GameKind, RoundsSettings } from "@/lib/types";
@@ -14,6 +15,7 @@ import type { ChessSettings, Game, GameKind, RoundsSettings } from "@/lib/types"
 export default function GamesPage() {
   const { db, commit } = useStore();
   const { t, lang } = usePrefs();
+  const plus = usePlus();
   const [editing, setEditing] = useState<Game | "new" | null>(null);
   const [filter, setFilter] = useState<GameKind | null>(null);
   const confirm = useConfirm();
@@ -70,6 +72,7 @@ export default function GamesPage() {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5 t-caption">
+                  {plus.showTag(g) && <PlusTag className="" />}
                   {g.engine === "chess" ? (
                     <Tag>{t("engineChess")}</Tag>
                   ) : (

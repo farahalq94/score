@@ -62,7 +62,7 @@ function Wizard() {
   const game = games.find((g) => g.id === gameId);
   const needsPlus = Boolean(game) && plus.isLocked(game);
 
-  // a link straight to a paid game leads to Score Plus instead
+  // a link straight to a paid game leads to Game Night Plus instead
   useEffect(() => {
     if (needsPlus) router.replace("/plus");
   }, [needsPlus, router]);
@@ -518,7 +518,7 @@ function GameStep({ games, gameId, autoFocus, onPick }: { games: Game[]; gameId:
               )}
             >
               <GameEmblem game={g} size="lg" />
-              {plus.isLocked(g) && <PlusTag />}
+              {plus.showTag(g) && <PlusTag />}
               <span className="w-full min-w-0">
                 <span className="line-clamp-2 font-medium [overflow-wrap:anywhere]">{gameName(g, lang)}</span>
                 <span className="block t-caption text-ink-muted">{t(`kind_${gameKind(g)}`)}</span>

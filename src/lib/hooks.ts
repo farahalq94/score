@@ -48,12 +48,21 @@ export function useLookups() {
   );
 }
 
-/** Score Plus: which games the signed-in account may start. */
+/** Game Night Plus: which games the signed-in account may start. */
 export function usePlus() {
-  const { account } = useStore();
+  const { account, backend } = useStore();
   const [now] = useState(() => Date.now());
   const plus = account.plus;
   const active = !!plus.expiresAt && Date.parse(plus.expiresAt) > now;
   const locked = plus.required && !active;
-  return { ...plus, active, locked, isLocked: (game: { key: string } | undefined) => locked && game?.key !== "uno" };
+  const paid = (game: { key: string } | undefined) => game?.key !== "uno";
+  return {
+    ...plus,
+    active,
+    locked,
+    /** Can't be started right now. */
+    isLocked: (game: { key: string } | undefined) => locked && paid(game),
+    /** Part of Plus: shown on the game even before payments are switched on. */
+    showTag: (game: { key: string } | undefined) => backend === "supabase" && !active && paid(game),
+  };
 }

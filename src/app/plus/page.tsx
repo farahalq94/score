@@ -47,7 +47,7 @@ function PlusView() {
     })();
   }, [charge, reload, router]);
 
-  if (backend !== "supabase") return <EmptyState title="Score Plus" body={t("plusFreeNow")} />;
+  if (backend !== "supabase") return <EmptyState title={t("plusName")} body={t("plusFreeNow")} />;
 
   const buy = async () => {
     setBusy(true);
@@ -86,7 +86,7 @@ function PlusView() {
               <Crown className="size-7" />
             </span>
             <div>
-              <h1 className="t-h1">Score Plus</h1>
+              <h1 className="t-h1">{t("plusName")}</h1>
               <p className="text-ink-muted">{t("plusSub")}</p>
             </div>
           </div>

@@ -127,7 +127,7 @@ function NewTournament({ onClose }: { onClose: () => void }) {
               {games.map((g) => (
                 <option key={g.id} value={g.id}>
                   {gameName(g, lang)}
-                  {plus.isLocked(g) ? " — Plus" : ""}
+                  {plus.showTag(g) ? " — Plus" : ""}
                 </option>
               ))}
             </Select>

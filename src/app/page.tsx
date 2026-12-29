@@ -3,13 +3,13 @@
 import { ArrowUpRight, Check, Crown, Flame, Play, Plus, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { GameEmblem, GameName, GameTile3D } from "@/components/bits";
+import { GameEmblem, GameName, GameTile3D, PlusTag } from "@/components/bits";
 import { FriendRequests } from "@/components/friends";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
 import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
 import { GAME_KINDS, gameKind, gameName } from "@/lib/games";
-import { useLookups } from "@/lib/hooks";
+import { useLookups, usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import { leaderboard, pct, sessionDate } from "@/lib/stats";
@@ -17,6 +17,7 @@ import { leaderboard, pct, sessionDate } from "@/lib/stats";
 export default function Dashboard() {
   const { db } = useStore();
   const { t, lang, fmtNum, fmtDate } = usePrefs();
+  const plus = usePlus();
   const { players, games, summaries } = useLookups();
   const [nowMs] = useState(() => Date.now());
 
@@ -207,6 +208,7 @@ export default function Dashboard() {
                 <span className="line-clamp-2 t-label [overflow-wrap:anywhere]">{gameName(g, lang)}</span>
                 <span className="block t-caption text-ink-muted">{t(`kind_${gameKind(g)}`)}</span>
               </span>
+              {plus.showTag(g) && <PlusTag className="" />}
             </Link>
           ))}
           <Link

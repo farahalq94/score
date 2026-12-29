@@ -390,10 +390,10 @@ export function KindPicker({ value, onChange }: { value: GameKind | null; onChan
   );
 }
 
-/** Marks a game that needs Score Plus. The parent must be positioned. */
-export function PlusTag() {
+/** Marks a game that is part of Game Night Plus. By default it sits in the corner of a positioned parent. */
+export function PlusTag({ className = "absolute end-2 top-2" }: { className?: string }) {
   return (
-    <span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-ink">
+    <span className={cx(className, "inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-ink")}>
       <Crown className="size-3" /> Plus
     </span>
   );

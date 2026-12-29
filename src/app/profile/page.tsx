@@ -39,7 +39,7 @@ export default function ProfilePage() {
               <Crown className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <div className="t-label">Score Plus</div>
+              <div className="t-label">{t("plusName")}</div>
               <div className="t-caption text-ink-muted">
                 {plus.active ? t("plusUntil", { d: fmtDate(plus.expiresAt!, { day: "numeric", month: "long", year: "numeric" }) }) : t("plusNone")}
               </div>

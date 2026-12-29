@@ -92,7 +92,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const why = String((e as { message?: string })?.message);
           toast(
             why.includes("SCORE_PLUS_REQUIRED")
-              ? ar ? "هذي اللعبة تحتاج Score Plus." : "This game needs Score Plus."
+              ? ar ? "هذي اللعبة تحتاج قيم نايت بلس." : "This game needs Game Night Plus."
               : ar ? "ما قدرنا نحفظ — تأكد من الاتصال." : "Couldn't save — please check your connection.",
             "error",
           );

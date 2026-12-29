@@ -50,7 +50,7 @@ from the database, never from the broadcast channel.
 bracket, league table and champion are worked out from it (`src/lib/tournament.ts`),
 so correcting a game's score corrects the tournament too.
 
-### Score Plus (paid games)
+### Game Night Plus (paid games)
 
 Uno is free. Starting any other game needs a yearly pass once
 `plus_config.plus_required` is `true`; friends of the host play free. Payments go
