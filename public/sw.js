@@ -15,7 +15,7 @@ const PAGES = ["/", "/players", "/groups", "/games", "/play/new", "/history", "/
 const STAND_IN = "00000000-0000-4000-8000-000000000000";
 const DETAIL = /^\/(play|history|players|groups|tournaments)\/([0-9a-fA-F-]{36})$/;
 const DETAIL_PAGES = ["play", "history", "players", "groups", "tournaments"].map((s) => `/${s}/${STAND_IN}`);
-const EXTRAS = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
+const EXTRAS = ["/manifest.webmanifest", "/icons/logo.svg", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 const isAsset = (path) => path.startsWith("/_next/static/") || path.startsWith("/icons/") || EXTRAS.includes(path);
 

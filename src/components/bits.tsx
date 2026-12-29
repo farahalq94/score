@@ -25,9 +25,10 @@ import {
   Zap,
 } from "lucide-react";
 import { useId, useRef, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
-import { GAME_KINDS, KIND_KEYS, gameKind, gameName } from "@/lib/games";
+import { GAME_KINDS, KIND_KEYS, gameName } from "@/lib/games";
 import { usePrefs } from "@/lib/store/prefs";
 import type { Game, GameKind } from "@/lib/types";
+import { GameArt, artColor } from "./game-art";
 import { cx } from "./ui";
 
 /** A domino tile: two halves with pips — the system's signature motif. */
@@ -190,17 +191,10 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
 // ----------------------------------------------------------- 3D game tile
 
 const TILE_SIZES = {
-  sm: { box: "size-11", icon: "size-6", depth: 5 },
-  md: { box: "size-12", icon: "size-6", depth: 6 },
-  lg: { box: "size-14", icon: "size-8", depth: 7 },
-  xl: { box: "size-20", icon: "size-11", depth: 9 },
-} as const;
-
-const TILE_TONES = {
-  deep: "tile3d--deep",
-  soft: "tile3d--soft",
-  muted: "tile3d--muted",
-  glass: "tile3d--glass",
+  sm: { box: "size-11", icon: "size-8", depth: 5 },
+  md: { box: "size-12", icon: "size-9", depth: 6 },
+  lg: { box: "size-14", icon: "size-10.5", depth: 7 },
+  xl: { box: "size-20", icon: "size-15", depth: 9 },
 } as const;
 
 /**
@@ -212,14 +206,12 @@ const TILE_TONES = {
 export function GameTile3D({
   icon,
   size = "lg",
-  tone = "deep",
-  color,
+  quiet,
   className,
 }: {
   icon: string;
-  color?: string; // overrides tone with a solid colour
+  quiet?: boolean; // a plain tile, for choices that aren't picked
   size?: keyof typeof TILE_SIZES;
-  tone?: keyof typeof TILE_TONES;
   className?: string;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -256,8 +248,8 @@ export function GameTile3D({
     <span
       ref={ref}
       aria-hidden
-      className={cx("tile3d rounded-md", s.box, color ? "tile3d--color" : TILE_TONES[tone], className)}
-      style={{ "--depth": `${s.depth}px`, "--tile-color": color } as CSSProperties}
+      className={cx("tile3d rounded-md", s.box, quiet ? "tile3d--muted" : "tile3d--color", className)}
+      style={{ "--depth": `${s.depth}px`, "--tile-color": artColor(icon) } as CSSProperties}
       onPointerMove={tilt}
       onPointerLeave={rest}
       onPointerDown={flip}
@@ -272,10 +264,10 @@ export function GameTile3D({
           <span className="tile3d__gloss" />
         </span>
         <span className="tile3d__icon tile3d__icon--shade">
-          <GameIcon icon={icon} className={s.icon} />
+          <GameArt icon={icon} className={s.icon} />
         </span>
         <span className="tile3d__icon">
-          <GameIcon icon={icon} className={s.icon} />
+          <GameArt icon={icon} className={s.icon} />
         </span>
       </span>
     </span>
@@ -359,9 +351,10 @@ export function GroupBadge({ color, icon, size = 40 }: { color: string; icon: st
 }
 
 // ----------------------------------------------------------- game types
-/** A game's 3D tile in the colour of its type. */
+/** A game's 3D tile. */
 export function GameEmblem({ game, size, className }: { game: Game | undefined; size?: keyof typeof TILE_SIZES; className?: string }) {
-  return <GameTile3D icon={game?.icon ?? "dice"} color={GAME_KINDS[gameKind(game)].color} size={size} className={className} />;
+  const icon = game?.key === "hand_rusi" && game.icon === "cards" ? "cards_red" : (game?.icon ?? "dice"); // tells the two Hand games apart
+  return <GameTile3D icon={icon} size={size} className={className} />;
 }
 
 export function KindPicker({ value, onChange }: { value: GameKind | null; onChange: (k: GameKind) => void }) {
@@ -380,8 +373,8 @@ export function KindPicker({ value, onChange }: { value: GameKind | null; onChan
             value === k ? "border-brand bg-brand-soft" : "border-divider hover:border-border",
           )}
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-sm text-white" style={{ background: GAME_KINDS[k].color }}>
-            <GameIcon icon={GAME_KINDS[k].icon} className="size-5" />
+          <span className="flex size-9 shrink-0 items-center justify-center rounded-sm" style={{ background: artColor(GAME_KINDS[k].icon) }}>
+            <GameArt icon={GAME_KINDS[k].icon} className="size-7" />
           </span>
           <span className="min-w-0 leading-tight">{t(`kind_${k}`)}</span>
         </button>

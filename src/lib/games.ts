@@ -211,14 +211,14 @@ export function gameName(g: Pick<Game, "name_en" | "name_ar"> | undefined, lang:
  * A type only sets the icon, the colour and neutral starting values
  * (team mode, player limits, quick buttons). It never decides who wins.
  */
-export const GAME_KINDS: Record<GameKind, { icon: string; color: string; preset: Partial<RoundsSettings> }> = {
-  trivia: { icon: "question", color: "#2f63c9", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [100, 200, 300, 400, 500, 600] } },
-  cards: { icon: "cards", color: "#8c1c3a", preset: { maxPlayers: 10 } },
-  board: { icon: "dice", color: "#6b4226", preset: {} },
-  party: { icon: "party", color: "#b83272", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3, 5, 10] } },
-  sports: { icon: "ball", color: "#08705f", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3] } },
-  video: { icon: "gamepad", color: "#a84a12", preset: { quickScores: [1, 3, 5, 10] } },
-  other: { icon: "star", color: "#6b5b5f", preset: { maxPlayers: 20 } },
+export const GAME_KINDS: Record<GameKind, { icon: string; preset: Partial<RoundsSettings> }> = {
+  trivia: { icon: "question", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [100, 200, 300, 400, 500, 600] } },
+  cards: { icon: "cards", preset: { maxPlayers: 10 } },
+  board: { icon: "dice", preset: {} },
+  party: { icon: "party", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3, 5, 10] } },
+  sports: { icon: "ball", preset: { defaultMode: "teams", maxPlayers: 20, quickScores: [1, 2, 3] } },
+  video: { icon: "gamepad", preset: { quickScores: [1, 3, 5, 10] } },
+  other: { icon: "star", preset: { maxPlayers: 20 } },
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 

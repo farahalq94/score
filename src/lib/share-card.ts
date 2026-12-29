@@ -30,8 +30,9 @@ export async function drawCard(s: CardSpec): Promise<Blob> {
   g.textBaseline = "alphabetic";
 
   const bg = g.createLinearGradient(0, 0, W, H);
-  bg.addColorStop(0, "#7a1530");
-  bg.addColorStop(0.55, "#3d0b1a");
+  bg.addColorStop(0, "#c2502a");
+  bg.addColorStop(0.22, "#a8234a");
+  bg.addColorStop(0.6, "#4a0d20");
   bg.addColorStop(1, "#1a060c");
   g.fillStyle = bg;
   g.fillRect(0, 0, W, H);

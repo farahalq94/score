@@ -18,7 +18,7 @@ export function celebrate(win: Win) {
   window.dispatchEvent(new CustomEvent(EVENT, { detail: win }));
 }
 
-const COLORS = ["#d9a53a", "#f3d58a", "#a32642", "#f29aab", "#ffffff"];
+const COLORS = ["#ffc24d", "#ff8a3d", "#e0305f", "#f29aab", "#45c46f", "#39a9e0", "#ffffff"];
 
 function Confetti() {
   const ref = useRef<HTMLCanvasElement>(null);

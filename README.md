@@ -126,7 +126,7 @@ are archived instead.
 ## Adding a game
 
 Round-based: type its name and pick a type when starting a game, or use
-**Games › Add a game** — no code needed. The type only sets the icon, colour and
+**Games › Add a game** — no code needed. The type only sets the icon and
 neutral starting values (`GAME_KINDS` in `src/lib/games.ts`). A new scoring
 engine: add a value to `engine` in the schema and types, a summary branch in
 `scoring.ts`, and a play component next to `src/components/play/`.

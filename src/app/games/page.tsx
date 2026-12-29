@@ -256,7 +256,7 @@ function GameEditor({ game, onClose }: { game: Game | null; onClose: () => void 
                   icon === k ? "border-brand" : "border-transparent",
                 )}
               >
-                <GameTile3D icon={k} size="sm" tone="muted" color={icon === k ? GAME_KINDS[kind ?? "other"].color : undefined} />
+                <GameTile3D icon={k} size="sm" quiet={icon !== k} />
               </button>
             ))}
           </div>

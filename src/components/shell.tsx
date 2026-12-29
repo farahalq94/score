@@ -26,7 +26,6 @@ import { supabase } from "@/lib/store/adapters";
 import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
-import { DominoGlyph } from "./bits";
 import { Celebration } from "./celebration";
 import { ProfileForm } from "./profile-form";
 import { Avatar, Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
@@ -49,9 +48,8 @@ export function Logo({ compact }: { compact?: boolean }) {
   const { t, lang } = usePrefs();
   return (
     <Link href="/" className="flex items-center gap-2.5 rounded-md">
-      <span className="flex size-10 items-center justify-center rounded-md bg-brand-deep text-on-brand-deep">
-        <DominoGlyph className="h-7" a={6} b={5} />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small SVG, nothing to optimise */}
+      <img src="/icons/logo.svg" alt="" width={44} height={44} className="logo size-11 shrink-0" />
       {!compact && (
         <span className="leading-tight">
           <span className="block font-medium">{t("appName")}</span>

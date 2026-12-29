@@ -8,7 +8,7 @@ import { FriendRequests } from "@/components/friends";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
 import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
-import { GAME_KINDS, gameKind, gameName } from "@/lib/games";
+import { gameKind, gameName } from "@/lib/games";
 import { useLookups, usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
@@ -105,9 +105,9 @@ export default function Dashboard() {
             </Link>
           ) : (
             <div className="hidden justify-center gap-5 lg:flex" aria-hidden>
-              <GameTile3D icon="cards" color={GAME_KINDS.cards.color} size="xl" className="-rotate-12 translate-y-4" />
-              <GameTile3D icon="question" color={GAME_KINDS.trivia.color} size="xl" className="-translate-y-4" />
-              <GameTile3D icon="party" color={GAME_KINDS.party.color} size="xl" className="rotate-12 translate-y-4" />
+              <GameTile3D icon="cards" size="xl" className="-rotate-12 translate-y-4" />
+              <GameTile3D icon="question" size="xl" className="-translate-y-4" />
+              <GameTile3D icon="party" size="xl" className="rotate-12 translate-y-4" />
             </div>
           )}
         </div>
