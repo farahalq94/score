@@ -2,9 +2,11 @@
 // into database writes, so every action is automatically persisted.
 import { BUILTIN_GAMES, DEFAULT_ROUNDS, GAME_KINDS, findGameByName, kindRules, roundsSettings } from "./games";
 import { finalizeSession } from "./scoring";
-import type { DB, Game, GameKind, GameSettings, Group, ID, Mode, Player, Session, SessionResult } from "./types";
+import type { DB, Game, GameEvent, GameKind, GameSettings, Group, ID, Mode, Player, Session, SessionResult } from "./types";
 
 export const uid = () => crypto.randomUUID();
+/** Unguessable text for links and keys. */
+export const randomHex = (bytes: number) => Array.from(crypto.getRandomValues(new Uint8Array(bytes)), (b) => b.toString(16).padStart(2, "0")).join("");
 export const now = () => new Date().toISOString();
 
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
@@ -447,5 +449,18 @@ export function removeDemo(db: DB): DB {
   next.group_members = next.group_members.filter((m) => !demoGroups.has(m.group_id) && alivePlayers.has(m.player_id));
   return next;
 }
+
+// ------------------------------------------------------------ game night invites
+export function saveEvent(db: DB, id: ID, fields: Pick<GameEvent, "title" | "starts_at" | "place" | "note">): DB {
+  if (db.events.some((e) => e.id === id)) return { ...db, events: db.events.map((e) => (e.id === id ? { ...e, ...fields } : e)) };
+  return { ...db, events: [...db.events, { id, code: randomHex(12), ...fields, created_at: now(), updated_at: now() }] };
+}
+/** The database removes the replies along with the invite. */
+export const deleteEvent = (db: DB, id: ID): DB => ({
+  ...db,
+  events: db.events.filter((e) => e.id !== id),
+  event_replies: db.event_replies.filter((r) => r.event_id !== id),
+});
+export const removeReply = (db: DB, id: ID): DB => ({ ...db, event_replies: db.event_replies.filter((r) => r.id !== id) });
 
 export { roundsSettings };

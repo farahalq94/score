@@ -8,7 +8,7 @@
  */
 const CACHE = `score-${new URL(self.location.href).searchParams.get("v") || "dev"}`;
 
-const PAGES = ["/", "/players", "/groups", "/games", "/dice", "/play/new", "/history", "/leaderboards", "/settings", "/profile", "/plus", "/join", "/live", "/tournaments", "/recap"];
+const PAGES = ["/", "/players", "/groups", "/games", "/dice", "/play/new", "/history", "/leaderboards", "/settings", "/profile", "/plus", "/join", "/live", "/invites", "/rsvp", "/tournaments", "/recap"];
 // Detail pages all share one document that only differs by the id in it. One is
 // saved with a stand-in id, which is swapped for the real one when offline, so
 // games and players created offline open too.

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  CalendarDays,
   ChartNoAxesColumn,
   Cloud,
   Dices,
@@ -39,6 +40,7 @@ const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: str
   { href: "/groups", key: "navGroups", icon: Users },
   { href: "/games", key: "navGames", icon: Gamepad2 },
   { href: "/dice", key: "navDice", icon: Dices },
+  { href: "/invites", key: "navInvites", icon: CalendarDays },
   { href: "/tournaments", key: "navTournaments", icon: Trophy },
   { href: "/recap", key: "navRecap", icon: Sparkles },
   { href: "/settings", key: "navSettings", icon: Settings },
@@ -447,8 +449,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     }
   }, [path, authed, ready, needsProfile, router]);
 
-  // the live scoreboard is for anyone with its link, signed in or not
-  if (path === "/live")
+  // the live scoreboard and invites are for anyone with the link, signed in or not
+  if (path === "/live" || path === "/rsvp")
     return (
       <>
         {children}

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowUpRight, Check, Crown, Flame, Play, Plus, Sparkles, Trophy } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Check, Crown, Flame, Play, Plus, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { GameEmblem, GameName, GameTile3D, PlusTag } from "@/components/bits";
 import { FriendRequests } from "@/components/friends";
+import { EVENT_TIME } from "@/components/invites";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
 import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
@@ -61,6 +62,9 @@ export default function Dashboard() {
 
   const fresh = data.completed.length === 0;
   const leader = data.overall[0];
+  const nextEvent = db.events
+    .filter((e) => Date.parse(e.starts_at) > nowMs - 12 * 3_600_000)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
   const leaderP = leader ? players.get(leader.playerId) : undefined;
 
   return (
@@ -189,6 +193,19 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
+      )}
+
+      {nextEvent && (
+        <Link href="/invites" className="flex items-center gap-4 rounded-lg bg-surface-200 p-4 shadow-card transition-transform hover:-translate-y-0.5">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-md bg-accent text-accent-ink">
+            <CalendarDays className="size-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate t-label">{nextEvent.title}</span>
+            <span className="block t-caption text-ink-muted">{fmtDate(nextEvent.starts_at, EVENT_TIME)}</span>
+          </span>
+          <span className="shrink-0 t-label text-brand">{t("nComing", { n: db.event_replies.filter((r) => r.event_id === nextEvent.id && r.answer === "yes").length })}</span>
+        </Link>
       )}
 
       {/* Pick a game and go */}

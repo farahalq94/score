@@ -175,6 +175,26 @@ export interface RoundScore {
   created_at: string;
 }
 
+/** A planned game night; friends reply through its link. */
+export interface GameEvent {
+  id: ID;
+  code: string;
+  title: string;
+  starts_at: string;
+  place: string | null;
+  note: string | null;
+  created_at: string;
+  updated_at: string;
+}
+/** Written by the guests themselves (answer_event); the host can only remove one. */
+export interface EventReply {
+  id: ID;
+  event_id: ID;
+  name: string;
+  answer: "yes" | "maybe" | "no";
+  created_at: string;
+}
+
 export interface DB {
   profiles: Profile[];
   players: Player[];
@@ -187,6 +207,8 @@ export interface DB {
   rounds: Round[];
   round_scores: RoundScore[];
   tournaments: Tournament[];
+  events: GameEvent[];
+  event_replies: EventReply[];
 }
 
 export type TableName = keyof DB;
@@ -205,6 +227,8 @@ export const TABLE_ORDER: TableName[] = [
   "rounds",
   "round_scores",
   "tournaments",
+  "events",
+  "event_replies",
 ];
 
 export type Op =
@@ -223,4 +247,6 @@ export const emptyDB = (): DB => ({
   rounds: [],
   round_scores: [],
   tournaments: [],
+  events: [],
+  event_replies: [],
 });
