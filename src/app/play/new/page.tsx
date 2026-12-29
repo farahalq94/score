@@ -276,7 +276,7 @@ function Wizard() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {teams.map((tm, i) => (
                     <Card key={i} className="p-4">
-                      <Input
+                      <Input maxLength={80}
                         aria-label={t("teamName")}
                         value={tm.name}
                         onChange={(e) => setTeams((prev) => prev.map((x, k) => (k === i ? { ...x, name: e.target.value } : x)))}
@@ -659,7 +659,7 @@ function GroupStep({ groupId, setGroupId, onPick }: { groupId: ID; setGroupId: (
               onPick();
             }}
           >
-            <Input autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t("groupName")} />
+            <Input maxLength={80} autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder={t("groupName")} />
             <Button type="submit" variant="primary">
               {t("add")}
             </Button>

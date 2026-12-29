@@ -81,7 +81,7 @@ function Rsvp() {
     } catch (e) {
       const why = String((e as Error).message);
       if (why.includes("NOT_FOUND") || why.includes("CLOSED")) void load();
-      setMessage({ key: why.includes("FULL") ? "rsvpFull" : "saveFailed", bad: true });
+      setMessage({ key: why.includes("FULL") ? "rsvpFull" : why.includes("TOO_MANY") ? "errTooMany" : "saveFailed", bad: true });
     }
     setBusy(false);
   };

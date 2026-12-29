@@ -93,6 +93,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           toast(
             why.includes("SCORE_PLUS_REQUIRED")
               ? ar ? "هذي اللعبة تحتاج قيم نايت بلس." : "This game needs Game Night Plus."
+              : why.includes("LIMIT_REACHED")
+              ? ar ? "وصلت الحد الأقصى. احذف شي قديم وحاول مرة ثانية." : "You've reached the limit. Delete something old and try again."
               : ar ? "ما قدرنا نحفظ — تأكد من الاتصال." : "Couldn't save — please check your connection.",
             "error",
           );

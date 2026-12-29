@@ -140,8 +140,8 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
 export function Input({ className, ...rest }: React.ComponentProps<"input">) {
   return <input className={cx(inputCls, className)} {...rest} />;
 }
-export function Textarea({ className, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return <textarea className={cx(inputCls, "py-2.5 min-h-20", className)} {...rest} />;
+export function Textarea({ className, maxLength = 2000, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea maxLength={maxLength} className={cx(inputCls, "py-2.5 min-h-20", className)} {...rest} />;
 }
 export function Select({ className, children, ...rest }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (

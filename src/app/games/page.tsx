@@ -206,10 +206,10 @@ function GameEditor({ game, onClose }: { game: Game | null; onClose: () => void 
         {game ? (
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("nameEn")} error={err}>
-              {(id) => <Input id={id} value={nameEn} onChange={(e) => setNameEn(e.target.value)} dir="ltr" />}
+              {(id) => <Input maxLength={80} id={id} value={nameEn} onChange={(e) => setNameEn(e.target.value)} dir="ltr" />}
             </Field>
             <Field label={t("nameAr")}>
-              {(id) => <Input id={id} value={nameAr} onChange={(e) => setNameAr(e.target.value)} dir="rtl" lang="ar" />}
+              {(id) => <Input maxLength={80} id={id} value={nameAr} onChange={(e) => setNameAr(e.target.value)} dir="rtl" lang="ar" />}
             </Field>
           </div>
         ) : (
@@ -274,7 +274,7 @@ function GameEditor({ game, onClose }: { game: Game | null; onClose: () => void 
           <div className="pt-4">
             {isChess ? (
               <Field label={t("timeControl")}>
-                {(id) => <Input id={id} value={chess.timeControl} placeholder="10+0" onChange={(e) => setChess({ timeControl: e.target.value })} />}
+                {(id) => <Input maxLength={80} id={id} value={chess.timeControl} placeholder="10+0" onChange={(e) => setChess({ timeControl: e.target.value })} />}
               </Field>
             ) : (
               <RulesEditor

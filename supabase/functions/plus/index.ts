@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { handle, type Backend } from "./core.ts";
 
 const url = Deno.env.get("SUPABASE_URL")!;
@@ -15,12 +15,12 @@ const backend: Backend = {
     return data.user ? { id: data.user.id, email: data.user.email ?? null } : null;
   },
   profileName: async (id) => ok(await db.from("profiles").select("name").eq("owner_id", id).maybeSingle())?.name ?? null,
-  config: async () => {
-    const c = ok(await db.from("plus_config").select("price,currency,accept_test").single())!;
-    return { ...c, price: Number(c.price) };
+  config: async () => ok(await db.from("plus_config").select("accept_test").single())!,
+  startPayment: async (buyer) => {
+    const p = ok(await db.rpc("start_payment", { buyer }));
+    return p?.id ? { id: p.id, amount: Number(p.amount), currency: p.currency } : null;
   },
-  createPayment: async (owner_id, amount, currency) =>
-    ok(await db.from("payments").insert({ owner_id, amount, currency }).select("id").single())!.id,
+  allow: async (what, most, span) => ok(await db.rpc("allow_hit", { what, most, span })) === true,
   attachCharge: async (id, charge_id) => void ok(await db.from("payments").update({ charge_id }).eq("id", id)),
   findPayment: async (charge_id, owner) => {
     let q = db.from("payments").select("id,amount,currency").eq("charge_id", charge_id);
@@ -34,7 +34,7 @@ const backend: Backend = {
 Deno.serve((req) =>
   handle(req, {
     tapKey: Deno.env.get("TAP_SECRET_KEY"),
-    sites: ["https://score-kohl-theta.vercel.app", "http://localhost:3210"],
+    sites: ["https://score-kohl-theta.vercel.app"],
     webhookUrl: `${url}/functions/v1/plus/webhook`,
   }, backend),
 );

@@ -41,7 +41,7 @@ function PlusView() {
         r = await plusApi({ action: "confirm", charge });
       }
       if (r.status === "CAPTURED") await reload().catch(() => {});
-      const waiting = r.error === "failed" || r.status === "INITIATED" || r.status === "IN_PROGRESS" || r.status === "UNKNOWN";
+      const waiting = r.error === "failed" || r.error === "too_many" || r.status === "INITIATED" || r.status === "IN_PROGRESS" || r.status === "UNKNOWN";
       setResult(r.status === "CAPTURED" ? "payOk" : waiting ? "payPending" : "payFailed");
       router.replace("/plus");
     })();
@@ -64,7 +64,7 @@ function PlusView() {
       window.location.assign(r.url);
       return;
     }
-    setResult(r.error === "not_ready" ? "payNotReady" : "payStartFailed");
+    setResult(r.error === "not_ready" ? "payNotReady" : r.error === "too_many" ? "errTooMany" : "payStartFailed");
     setBusy(false);
   };
   const price = new Intl.NumberFormat(lang === "ar" ? "ar-KW-u-nu-latn" : "en", {

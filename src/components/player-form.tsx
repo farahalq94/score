@@ -71,7 +71,7 @@ export function PlayerForm({
         {!linked && (
           <Field label={t("name")} error={error}>
             {(id) => (
-              <Input
+              <Input maxLength={80}
                 id={id}
                 value={name}
                 autoComplete="off"
@@ -85,7 +85,7 @@ export function PlayerForm({
           </Field>
         )}
         <Field label={`${t("nickname")} (${t("optional")})`}>
-          {(id) => <Input id={id} value={nickname} autoComplete="off" onChange={(e) => setNickname(e.target.value)} />}
+          {(id) => <Input maxLength={80} id={id} value={nickname} autoComplete="off" onChange={(e) => setNickname(e.target.value)} />}
         </Field>
         {activeGroups.length > 0 && (
           <div>

@@ -77,8 +77,8 @@ export function AddFriend({ onClose }: { onClose: () => void }) {
     setBusy(true);
     try {
       await fn();
-    } catch {
-      toast(t("saveFailed"), "error");
+    } catch (e) {
+      toast(t(String((e as Error).message).includes("TOO_MANY") ? "errTooMany" : "saveFailed"), "error");
     }
     setBusy(false);
   };
@@ -157,8 +157,8 @@ export function AddFriend({ onClose }: { onClose: () => void }) {
                     icon={<UserPlus className="size-4" />}
                     onClick={() =>
                       act(async () => {
-                        const s = await rpc<"sent" | "added">("request_friend", { wanted: found.username });
-                        setFound({ ...found, state: s });
+                        const s = await rpc<"sent" | "added" | "none">("request_friend", { wanted: found.username });
+                        setFound(s === "none" ? "none" : { ...found, state: s });
                       })
                     }
                   >

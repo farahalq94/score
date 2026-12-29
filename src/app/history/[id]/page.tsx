@@ -167,7 +167,7 @@ export default function HistoryDetail() {
       <Card className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Meta label={t("date")}>
           {editingDate ? (
-            <Input
+            <Input maxLength={80}
               type="datetime-local"
               defaultValue={toLocalInput(session.started_at)}
               onBlur={(e) => {

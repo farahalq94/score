@@ -299,6 +299,9 @@ const authError = (e: { code?: string; message: string }, t: (k: Key) => string)
   return key ? t(key) : e.message;
 };
 
+/** For new passwords only; older, shorter ones still sign in. Keep in step with Supabase → Auth → Email. */
+const MIN_PASSWORD = 8;
+
 function AuthScreen() {
   const { t } = usePrefs();
   const { linkExpired } = useStore();
@@ -338,13 +341,13 @@ function AuthScreen() {
         {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
       </Field>
       {mode !== "forgot" && (
-        <Field label={t("password")}>
+        <Field label={t("password")} hint={mode === "up" ? t("newPasswordSub") : undefined}>
           {(id) => (
             <Input
               id={id}
               type="password"
               autoComplete={mode === "in" ? "current-password" : "new-password"}
-              minLength={6}
+              minLength={mode === "up" ? MIN_PASSWORD : undefined}
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -395,7 +398,7 @@ function NewPasswordScreen() {
     <AuthFrame title={t("newPasswordTitle")} sub={t("newPasswordSub")} onSubmit={submit}>
       <Field label={t("newPassword")}>
         {(id) => (
-          <Input id={id} type="password" autoComplete="new-password" minLength={6} required value={password} onChange={(e) => setPassword(e.target.value)} />
+          <Input id={id} type="password" autoComplete="new-password" minLength={MIN_PASSWORD} required value={password} onChange={(e) => setPassword(e.target.value)} />
         )}
       </Field>
       {msg && <AuthMessage>{msg}</AuthMessage>}

@@ -13,8 +13,11 @@ export interface Payment { id: string; amount: number; currency: string }
 export interface Backend {
   user(token: string): Promise<{ id: string; email: string | null } | null>;
   profileName(userId: string): Promise<string | null>;
-  config(): Promise<{ price: number; currency: string; accept_test: boolean }>;
-  createPayment(userId: string, amount: number, currency: string): Promise<string>;
+  config(): Promise<{ accept_test: boolean }>;
+  /** Null when this person has started too many payments. */
+  startPayment(userId: string): Promise<Payment | null>;
+  /** Counts a request; false when there were too many. */
+  allow(what: string, most: number, span: string): Promise<boolean>;
   attachCharge(paymentId: string, chargeId: string): Promise<void>;
   /** userId limits the lookup to that person's own payments */
   findPayment(chargeId: string, userId?: string): Promise<Payment | null>;
@@ -27,9 +30,29 @@ interface Charge {
   transaction?: { url?: string }; reference?: { transaction?: string };
 }
 
+const MAX_BODY = 64_000; // far more than Tap or the app ever send
 const CHARGE_ID = /^chg_[A-Za-z0-9_]{6,80}$/;
 /** Tap statuses that can still change; anything else is final. */
 const OPEN = new Set(["INITIATED", "IN_PROGRESS", "UNKNOWN"]);
+
+/** The request's text, or null as soon as it grows past the limit. */
+async function readBody(req: Request): Promise<string | null> {
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const parts: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_BODY) {
+      await reader.cancel();
+      return null;
+    }
+    parts.push(value);
+  }
+  return new Blob(parts as BlobPart[]).text();
+}
 
 export async function handle(req: Request, env: Env, db: Backend): Promise<Response> {
   const origin = req.headers.get("origin") ?? "";
@@ -74,12 +97,17 @@ export async function handle(req: Request, env: Env, db: Backend): Promise<Respo
 
   try {
     if (!env.tapKey) return reply({ error: "not_ready" }, 503);
-    const body = await req.json().catch(() => null);
+    const text = await readBody(req);
+    if (text === null) return reply({ error: "too_large" }, 413);
+    let body = null;
+    try {
+      body = JSON.parse(text);
+    } catch {} // handled below as an unknown request
 
     if (new URL(req.url).pathname.endsWith("/webhook")) {
       const id = typeof body?.id === "string" && CHARGE_ID.test(body.id) ? body.id : null;
       const payment = id && (await db.findPayment(id));
-      if (id && payment) await check(id, payment);
+      if (id && payment && (await db.allow(`hook:${id}`, 20, "1 hour"))) await check(id, payment);
       return reply({ ok: true });
     }
 
@@ -88,12 +116,13 @@ export async function handle(req: Request, env: Env, db: Backend): Promise<Respo
     if (!user?.email) return reply({ error: "sign_in" }, 401);
 
     if (body?.action === "checkout") {
-      const { price, currency } = await db.config();
-      const paymentId = await db.createPayment(user.id, price, currency);
+      const started = await db.startPayment(user.id);
+      if (!started) return reply({ error: "too_many" }, 429);
+      const { id: paymentId, amount, currency } = started;
       const charge = await tap("", {
         method: "POST",
         body: JSON.stringify({
-          amount: price,
+          amount,
           currency,
           description: "Game Night Plus - 1 year",
           customer: { first_name: (await db.profileName(user.id)) || "Player", email: user.email },
@@ -114,6 +143,7 @@ export async function handle(req: Request, env: Env, db: Backend): Promise<Respo
       const id = typeof body.charge === "string" && CHARGE_ID.test(body.charge) ? body.charge : null;
       const payment = id && (await db.findPayment(id, user.id));
       if (!id || !payment) return reply({ error: "unknown_payment" }, 404);
+      if (!(await db.allow(`confirm:${user.id}`, 60, "10 minutes"))) return reply({ error: "too_many" }, 429);
       return reply({ status: await check(id, payment) });
     }
     return reply({ error: "action" }, 400);

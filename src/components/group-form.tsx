@@ -71,7 +71,7 @@ export function GroupForm({
           <div className="flex-1">
             <Field label={t("groupName")} error={error}>
               {(id) => (
-                <Input
+                <Input maxLength={80}
                   id={id}
                   value={name}
                   onChange={(e) => {
