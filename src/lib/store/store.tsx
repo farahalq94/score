@@ -4,7 +4,7 @@ import type { Session as AuthSession } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ensureBuiltinGames } from "../actions";
 import { emptyDB, TABLE_ORDER, type DB, type Op } from "../types";
-import { loadAccount, noAccount, type Account } from "./account";
+import { loadAccount, noAccount, recoverPayments, type Account } from "./account";
 import { localAdapter, supabase, supabaseAdapter, supabaseConfigured, type Adapter } from "./adapters";
 import { PREF_LANG } from "./prefs";
 
@@ -220,6 +220,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       supabase().removeChannel(ch);
     };
   }, [userId, adapter]);
+
+  // someone who paid but never came back to the app still gets their pass
+  useEffect(() => {
+    if (!supabaseConfigured || !userId || !ready || loadFailed) return;
+    let alive = true;
+    let last = 0;
+    const check = async () => {
+      if (document.visibilityState !== "visible" || Date.now() - last < 15_000) return;
+      if (new URLSearchParams(window.location.search).has("tap_id")) return; // the Plus page is already on it
+      last = Date.now();
+      try {
+        if (!(await recoverPayments())) return;
+        const acc = await loadAccount();
+        if (!alive) return;
+        setAccount(acc);
+        toast(localStorage.getItem(PREF_LANG) === "ar" ? "وصل الدفع. كل الألعاب مفتوحة لك!" : "Payment received. All games are open!");
+      } catch (e) {
+        console.warn(e); // tried again next time
+      }
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [userId, ready, loadFailed, toast]);
 
   const value = useMemo<StoreValue>(
     () => ({

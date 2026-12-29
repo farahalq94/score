@@ -61,6 +61,10 @@ secret, `TAP_SECRET_KEY` (Supabase › Edge Functions › Secrets). To go live:
 2. Replace it with the **live** key and set `accept_test = false`, which also
    stops passes bought with test cards from counting.
 
+A pass is given when the buyer returns to the app, when Tap's webhook arrives, or
+the next time they open the app: unfinished payments from the last 7 days are
+checked with Tap again (`recoverPayments` in `src/lib/store/account.ts`).
+
 Deploy the function with JWT verification off: it checks the signed-in user
 itself, and Tap's webhook has no user.
 

@@ -58,6 +58,25 @@ export async function plusApi(body: Record<string, unknown>): Promise<{ url?: st
   }
 }
 
+/**
+ * Finds payments that were started but never confirmed (the page was closed
+ * before coming back, or Tap's message got lost) and asks Tap about them again.
+ * True when one of them turns out to be paid.
+ */
+export async function recoverPayments(): Promise<boolean> {
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const { data } = await supabase()
+    .from("payments")
+    .select("charge_id")
+    .eq("status", "STARTED")
+    .not("charge_id", "is", null)
+    .gte("created_at", since)
+    .order("created_at", { ascending: false })
+    .limit(5);
+  const results = await Promise.all((data ?? []).map((p) => plusApi({ action: "confirm", charge: p.charge_id })));
+  return results.some((r) => r.status === "CAPTURED");
+}
+
 // An invite opened before signing up is remembered until it is answered.
 const INVITE = "game-night:invite";
 export const pendingInvite = {

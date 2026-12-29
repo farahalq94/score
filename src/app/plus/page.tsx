@@ -6,7 +6,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { Button, Card, EmptyState, Loader } from "@/components/ui";
 import { usePlus } from "@/lib/hooks";
 import type { Key } from "@/lib/i18n";
-import { plusApi } from "@/lib/store/account";
+import { plusApi, recoverPayments } from "@/lib/store/account";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 
@@ -52,6 +52,13 @@ function PlusView() {
   const buy = async () => {
     setBusy(true);
     setResult(null);
+    // never ask someone to pay twice for a payment that already went through
+    if (await recoverPayments().catch(() => false)) {
+      await reload().catch(() => {});
+      setResult("payOk");
+      setBusy(false);
+      return;
+    }
     const r = await plusApi({ action: "checkout" });
     if (r.url?.startsWith("https://")) {
       window.location.assign(r.url);
