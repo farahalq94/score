@@ -32,7 +32,7 @@ export function ChessPlay({ session }: { session: Session }) {
 
   const record = (r: NonNullable<SessionResult["chess"]>) => {
     commit((d) =>
-      done ? updateSession(d, session.id, { result: { ...session.result, chess: r } }) : completeSession(d, session.id, { chess: r }),
+      done ? updateSession(d, session.id, { result: { ...session.result, chess: r } }) : completeSession(d, session.id, { ...session.result, chess: r }),
     );
     const p = r === "white" ? white : r === "black" ? black : null;
     if (p && !done) celebrate({ name: p.nickname || p.name, players: [p] });

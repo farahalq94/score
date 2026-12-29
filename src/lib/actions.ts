@@ -188,6 +188,8 @@ export interface NewSessionInput {
   teams?: { name: string; playerIds: ID[] }[];
   chess?: { white: ID; black: ID };
   startedAt?: string;
+  /** What the loser will have to do, agreed before playing. */
+  forfeit?: string;
 }
 
 export function createSession(db: DB, input: NewSessionInput): { db: DB; id: ID } {
@@ -200,7 +202,7 @@ export function createSession(db: DB, input: NewSessionInput): { db: DB; id: ID 
     status: "in_progress",
     mode: input.chess ? "individual" : input.mode,
     settings: input.settings,
-    result: {},
+    result: input.forfeit ? { forfeit: input.forfeit } : {},
     notes: null,
     started_at: input.startedAt ?? t,
     completed_at: null,

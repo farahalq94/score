@@ -11,7 +11,7 @@ import { ShareCard } from "@/components/share-card";
 import { Avatar, Button, Card, DemoTag, EmptyState, Field, Input, OutcomeBadge, RankBadge, SectionTitle, Textarea, cx, useConfirm } from "@/components/ui";
 import { deleteSession, rematch, renameTeam, updateSession } from "@/lib/actions";
 import { gameName, roundsSettings } from "@/lib/games";
-import { roundRows, summarize } from "@/lib/scoring";
+import { losersOf, roundRows, summarize } from "@/lib/scoring";
 import { usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { sharePdf } from "@/lib/share-pdf";
@@ -88,10 +88,7 @@ export default function HistoryDetail() {
   };
 
   const cup = db.tournaments.find((x) => Object.values(x.data.results).some((y) => y.sessionId === id));
-  // whoever came last; everyone who didn't win when places aren't clear
-  const lost = done && !isDraw ? ranked.filter((e) => !sum.winners.includes(e.id)) : [];
-  const worst = Math.max(...lost.map((e) => sum.placements[e.id] ?? 0));
-  const losers = lost.filter((e) => (sum.placements[e.id] ?? 0) === worst).map((e) => e.name);
+  const losers = losersOf(session, sum).map((e) => e.name);
 
   const outcomeOf = (pid: string) => sps.find((sp) => sp.player_id === pid)?.outcome ?? null;
 
@@ -149,7 +146,7 @@ export default function HistoryDetail() {
           <Button variant="primary" icon={<ImageIcon className="size-4" />} onClick={() => setCard(true)}>
             {t("winnerCard")}
           </Button>
-          {losers.length > 0 && <Button onClick={() => setWheel(true)}>🎡 {t("forfeit")}</Button>}
+          {losers.length > 0 && <Button onClick={() => setWheel(true)}>🎡 {t(session.result.forfeit ? "changeForfeit" : "forfeit")}</Button>}
           {cup && (
             <Button icon={<Trophy className="size-4" />} href={`/tournaments/${cup.id}`}>
               {cup.name}

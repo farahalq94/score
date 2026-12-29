@@ -2,6 +2,7 @@
 
 import { ArrowLeft, ArrowRight, Check, Crown, Plus, Search, Shuffle, Users, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AgreedForfeit } from "@/components/forfeit";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { GameEmblem, GroupBadge, KindPicker, PlusTag } from "@/components/bits";
 import { AddFriend } from "@/components/friends";
@@ -56,6 +57,7 @@ function Wizard() {
   const [colors, setColors] = useState<{ white: ID; black: ID } | null>(null);
   const [startedAt, setStartedAt] = useState(localInput());
   const [step, setStep] = useState<Step>(params.get("game") ? "group" : "game");
+  const [forfeit, setForfeit] = useState<string>();
   const [error, setError] = useState<string | null>(null);
 
   const plus = usePlus();
@@ -159,6 +161,7 @@ function Wizard() {
         teams: mode === "teams" && !isChess ? teams : undefined,
         chess: isChess && colors ? colors : undefined,
         startedAt: new Date(startedAt).toISOString(),
+        forfeit,
       });
       id = r.id;
       return r.db;
@@ -431,6 +434,8 @@ function Wizard() {
                 )}
               </div>
             </Card>
+            {/* no link away from here: it would lose the choices made so far */}
+            <AgreedForfeit value={forfeit} team={!isChess && mode === "teams"} canEdit={false} onChange={setForfeit} />
             <Field label={`${t("date")} · ${t("time")}`}>
               {(id) => <Input id={id} type="datetime-local" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />}
             </Field>

@@ -195,3 +195,11 @@ export function finalizeSession(db: DB, sessionId: ID): DB {
 
   return { ...db, teams, session_players };
 }
+
+/** Whoever came last in a finished game; everyone who didn't win when places aren't clear. Nobody after a draw. */
+export function losersOf(session: Session, sum: SessionSummary): Entrant[] {
+  if (session.status !== "completed" || sum.winners.length !== 1 || session.result.chess === "draw") return [];
+  const lost = sum.entrants.filter((e) => !sum.winners.includes(e.id));
+  const worst = Math.max(...lost.map((e) => sum.placements[e.id] ?? 0));
+  return lost.filter((e) => (sum.placements[e.id] ?? 0) === worst);
+}

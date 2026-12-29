@@ -99,7 +99,7 @@ export interface SessionResult {
   chess?: "white" | "black" | "draw";
   /** Manual override of the computed winner (team ids or player ids). */
   manualWinners?: ID[];
-  /** What the wheel told the loser to do. */
+  /** What the loser has to do: agreed before the game, or chosen after it. */
   forfeit?: string;
 }
 

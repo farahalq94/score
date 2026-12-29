@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus, Shuffle } from "lucide-react";
+import { Pencil, Plus, Shuffle, X } from "lucide-react";
 import { useState } from "react";
 import { saveProfile } from "@/lib/actions";
 import { MAX_FORFEITS, NO_FORFEITS, draw, forfeits, forfeitsFor, myForfeit } from "@/lib/forfeits";
@@ -8,7 +8,7 @@ import { nameKey } from "@/lib/games";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
 import type { ForfeitPrefs } from "@/lib/types";
-import { Button, Input, Modal, Segmented } from "./ui";
+import { Button, Card, IconButton, Input, Modal, Segmented } from "./ui";
 import { Wheel } from "./wheel";
 
 /** Forfeits used to be kept on one device; bring over the ones people wrote themselves. */
@@ -63,7 +63,7 @@ export function AddForfeit({ onAdd }: { onAdd: (text: string) => void }) {
 }
 
 /** الحكم — the loser spins the wheel, or everyone picks one from the list. */
-export function ForfeitWheel({ loser, team, onResult, onClose }: { loser?: string; team: boolean; onResult?: (forfeit: string) => void; onClose: () => void }) {
+export function ForfeitWheel({ loser, team, canEdit = true, onResult, onClose }: { loser?: string; team: boolean; canEdit?: boolean; onResult?: (forfeit: string) => void; onClose: () => void }) {
   const { t } = usePrefs();
   const { list, add, full } = useForfeits();
   const pool = forfeitsFor(list, team);
@@ -127,10 +127,38 @@ export function ForfeitWheel({ loser, team, onResult, onClose }: { loser?: strin
         ) : (
           <p className="text-center text-ink-muted">{t("fewForfeits")}</p>
         )}
-        <Button size="sm" variant="ghost" className="self-center" icon={<Pencil className="size-4" />} href="/forfeits">
-          {t("editForfeits")}
-        </Button>
+        {canEdit && (
+          <Button size="sm" variant="ghost" className="self-center" icon={<Pencil className="size-4" />} href="/forfeits">
+            {t("editForfeits")}
+          </Button>
+        )}
       </div>
     </Modal>
+  );
+}
+
+/** The forfeit everyone agrees on before or during a game. */
+export function AgreedForfeit({ value, team, canEdit, onChange }: { value?: string; team: boolean; canEdit?: boolean; onChange: (forfeit: string | undefined) => void }) {
+  const { t } = usePrefs();
+  const [open, setOpen] = useState(false);
+  return (
+    <Card className="flex items-center gap-3 p-4">
+      <span aria-hidden className="text-2xl">
+        🎡
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="t-caption text-ink-muted">{t(team ? "losingTeamHasTo" : "loserHasTo")}</div>
+        <div className="t-label [overflow-wrap:anywhere]">{value ?? t("noForfeitYet")}</div>
+      </div>
+      <Button size="sm" aria-label={t(value ? "changeForfeit" : "pickForfeit")} onClick={() => setOpen(true)}>
+        {t(value ? "change" : "pickForfeit")}
+      </Button>
+      {value && (
+        <IconButton label={t("removeForfeit")} onClick={() => onChange(undefined)}>
+          <X className="size-4" />
+        </IconButton>
+      )}
+      {open && <ForfeitWheel team={team} canEdit={canEdit} onResult={onChange} onClose={() => setOpen(false)} />}
+    </Card>
   );
 }

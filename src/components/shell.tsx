@@ -93,7 +93,7 @@ function PrefToggles() {
   );
 }
 
-function ProfileLink({ compact }: { compact?: boolean }) {
+function ProfileLink({ compact, onClick, className }: { compact?: boolean; onClick?: () => void; className?: string }) {
   const { t } = usePrefs();
   const { db, email } = useStore();
   const active = usePathname() === "/profile";
@@ -101,15 +101,22 @@ function ProfileLink({ compact }: { compact?: boolean }) {
   return (
     <Link
       href="/profile"
+      onClick={onClick}
       aria-label={t("profileTitle")}
       aria-current={active ? "page" : undefined}
       className={cx(
         "flex min-h-11 min-w-11 items-center rounded-md transition-colors",
         compact ? "justify-center" : cx("gap-3 px-3 py-1.5", active ? "bg-brand-soft" : "hover:bg-surface-200"),
+        className,
       )}
     >
-      <Avatar player={{ name: me?.name || email || "", nickname: null, avatar: me?.avatar ?? null }} size={32} />
-      {!compact && <span className="min-w-0 truncate t-label">{me?.name || t("profileTitle")}</span>}
+      <Avatar player={{ name: me?.name || email || "", nickname: null, avatar: me?.avatar ?? null }} size={compact ? 32 : 40} />
+      {!compact && (
+        <span className="min-w-0">
+          <span className="block t-label">{t("profileTitle")}</span>
+          <span className="block truncate t-caption text-ink-muted">{me?.name || email}</span>
+        </span>
+      )}
     </Link>
   );
 }
@@ -119,12 +126,14 @@ function Sidebar() {
   const { backend, saving } = useStore();
   const path = usePathname();
   return (
-    <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 border-e border-divider bg-surface-100 px-4 py-6 lg:flex">
+    <aside className="no-print sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-4 border-e border-divider bg-surface-100 px-4 py-6 lg:flex">
       <Logo />
+      <ProfileLink />
       <Button variant="primary" size="lg" href="/play/new" icon={<Plus className="size-5" />}>
         {t("quickStart")}
       </Button>
-      <nav className="flex flex-col gap-1">
+      {/* scrolls on short screens, so nothing below it is pushed out of sight */}
+      <nav className="-mx-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-1">
         {NAV.map(({ href, key, icon: Icon }) => {
           const active = isActive(path, href);
           return (
@@ -133,7 +142,7 @@ function Sidebar() {
               href={href}
               aria-current={active ? "page" : undefined}
               className={cx(
-                "flex min-h-11 items-center gap-3 rounded-md px-3 t-label transition-colors",
+                "flex min-h-11 shrink-0 items-center gap-3 rounded-md px-3 t-label transition-colors",
                 active ? "bg-brand-soft text-ink" : "text-ink-muted hover:bg-surface-200 hover:text-ink",
               )}
             >
@@ -143,8 +152,7 @@ function Sidebar() {
           );
         })}
       </nav>
-      <div className="mt-auto flex flex-col gap-3">
-        <ProfileLink />
+      <div className="flex flex-col gap-3">
         <PrefToggles />
         <div className="flex items-center gap-2 px-3 t-caption text-ink-muted">
           {backend === "supabase" ? <Cloud className="size-4" /> : <HardDrive className="size-4" />}
@@ -216,6 +224,7 @@ function MobileBar() {
         )}
       </nav>
       <Modal open={more} onClose={() => setMore(false)} title={t("more")}>
+        <ProfileLink onClick={() => setMore(false)} className="mb-2 min-h-16 bg-surface-300" />
         <div className="grid grid-cols-2 gap-2">
           {NAV.slice(4).concat(NAV[2]).map(({ href, key, icon: Icon }) => (
             <Link

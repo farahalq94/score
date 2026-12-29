@@ -1,11 +1,63 @@
 "use client";
 
-import { Check, X } from "lucide-react";
+import { Check, ChevronRight, X } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
+import { GameEmblem, GameTitle } from "@/components/bits";
 import { AddForfeit, ForfeitWheel, useForfeits } from "@/components/forfeit";
 import { Button, Card, IconButton, PageHeader, Segmented, cx } from "@/components/ui";
 import { FORFEIT_KINDS } from "@/lib/forfeits";
+import { losersOf, summarize } from "@/lib/scoring";
 import { usePrefs } from "@/lib/store/prefs";
+import { useStore } from "@/lib/store/store";
+
+/** The latest games that can have a forfeit: still running, or finished with a loser. */
+function RecentGames() {
+  const { db } = useStore();
+  const { t, fmtDate } = usePrefs();
+  const recent = [...db.sessions]
+    .sort((a, b) => b.started_at.localeCompare(a.started_at))
+    .slice(0, 20)
+    .flatMap((s) => {
+      const game = db.games.find((g) => g.id === s.game_id);
+      const losers = losersOf(s, summarize(db, s)).map((e) => e.name).join(" · ");
+      return game && (s.status === "in_progress" || losers) ? [{ s, game, losers }] : [];
+    })
+    .slice(0, 5);
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <h2 className="t-h2">{t("forfeitGames")}</h2>
+        <Button size="sm" href="/play/new">
+          {t("quickStart")}
+        </Button>
+      </div>
+      {!recent.length && <p className="t-caption text-ink-muted">{t("noForfeitGames")}</p>}
+      <ul className="flex flex-col gap-2">
+        {recent.map(({ s, game, losers }) => (
+          <li key={s.id}>
+            <Link href={losers ? `/history/${s.id}` : `/play/${s.id}`} className="flex min-h-16 items-center gap-3 rounded-md bg-surface-200 px-4 py-3 shadow-card">
+              <GameEmblem game={game} size="sm" />
+              <span className="min-w-0 flex-1">
+                <span className="block t-label">
+                  <GameTitle game={game} />
+                </span>
+                <span className="block t-caption text-ink-muted">
+                  {losers ? fmtDate(s.started_at, { day: "numeric", month: "long" }) : t("inProgress")}
+                </span>
+                <span className="block t-caption [overflow-wrap:anywhere]">
+                  🎡 {losers && `${losers}: `}
+                  {s.result.forfeit ?? t("noForfeitYet")}
+                </span>
+              </span>
+              <ChevronRight className="size-5 shrink-0 text-ink-muted rtl:rotate-180" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 export default function ForfeitsPage() {
   const { t } = usePrefs();
@@ -31,6 +83,7 @@ export default function ForfeitsPage() {
         </Button>
         <p className="t-caption text-ink-muted">{t("forfeitTip")}</p>
       </Card>
+      <RecentGames />
       {sections.map(({ kind, items }) => {
         const allOn = items.every((f) => f.on);
         return (
