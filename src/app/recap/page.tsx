@@ -2,10 +2,11 @@
 
 import { ChevronLeft, ChevronRight, Clock, Crown, Dices, Flame, Image as ImageIcon, Zap } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { GameEmblem } from "@/components/bits";
 import { ShareCard } from "@/components/share-card";
-import { Avatar, Button, Card, EmptyState, IconButton, PageHeader, RankBadge, SectionTitle, Segmented, cx } from "@/components/ui";
+import { Avatar, Button, Card, EmptyState, IconButton, Loader, PageHeader, RankBadge, SectionTitle, Segmented, cx } from "@/components/ui";
 import { gameName } from "@/lib/games";
 import { useLookups } from "@/lib/hooks";
 import { nights, personal, recap, years, type Recap } from "@/lib/recap";
@@ -17,10 +18,19 @@ import { useStore } from "@/lib/store/store";
 import type { ID } from "@/lib/types";
 
 export default function RecapPage() {
+  return (
+    <Suspense fallback={<Loader />}>
+      <RecapView />
+    </Suspense>
+  );
+}
+
+function RecapView() {
+  const wanted = useSearchParams().get("night"); // from search
   const { db } = useStore();
   const { t } = usePrefs();
   const [view, setView] = useState<"night" | "year">("night");
-  const [at, setAt] = useState(0);
+  const [at, setAt] = useState(() => Math.max(0, wanted ? nights(db).indexOf(wanted) : 0));
   const list = useMemo(() => (view === "night" ? nights(db) : years(db)), [db, view]);
   const period = list[Math.min(at, list.length - 1)];
   const data = useMemo(() => (period ? recap(db, period) : null), [db, period]);

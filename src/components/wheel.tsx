@@ -17,6 +17,7 @@ export function Wheel({ options, onResult, label }: { options: string[]; onResul
   useEffect(() => () => clearTimeout(timer.current), []);
   const n = options.length;
   const slice = 360 / n;
+  const fits = n > 8 ? 18 : 14; // letters
   const at = (deg: number, r: number) => {
     const a = ((deg - 90) * Math.PI) / 180;
     return `${(r * Math.cos(a)).toFixed(3)} ${(r * Math.sin(a)).toFixed(3)}`;
@@ -68,7 +69,7 @@ export function Wheel({ options, onResult, label }: { options: string[]; onResul
                 fontSize={n > 8 ? 8.5 : 10.5}
                 fontWeight="600"
               >
-                {[...o].length > 14 ? `${[...o].slice(0, 13).join("")}…` : o}
+                {[...o].length > fits ? `${[...o].slice(0, fits - 1).join("")}…` : o}
               </text>
             </g>
           ))}

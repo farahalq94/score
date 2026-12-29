@@ -5,10 +5,12 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo, useState } from "react";
 import { SessionCard } from "@/components/session-card";
 import { Button, EmptyState, Field, Input, Loader, PageHeader, Segmented, Select } from "@/components/ui";
-import { gameName } from "@/lib/games";
+import { gameName, nameKey } from "@/lib/games";
 import { useLookups } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
 import { useStore } from "@/lib/store/store";
+import { nightOf } from "@/lib/recap";
+import { dayHas, searchTerms } from "@/lib/search";
 import { sessionDate } from "@/lib/stats";
 
 export default function HistoryPage() {
@@ -45,20 +47,19 @@ function History() {
         parts.push(e.name);
         for (const pid of e.playerIds) parts.push(players.get(pid)?.name, players.get(pid)?.nickname ?? "");
       }
-      m.set(s.id, parts.filter(Boolean).join(" ").toLowerCase());
+      m.set(s.id, nameKey(parts.filter(Boolean).join(" ")));
     }
     return m;
   }, [db, summaries, players]);
 
   const results = useMemo(() => {
-    const needle = q.trim().toLowerCase();
-    const terms = needle.split(/\s+/).filter(Boolean);
+    const terms = searchTerms(q);
     return db.sessions
       .filter((s) => {
         if (status !== "all" && s.status !== status) return false;
         if (game && s.game_id !== game) return false;
         if (group && s.group_id !== group) return false;
-        const d = sessionDate(s).slice(0, 10);
+        const d = nightOf(s);
         if (from && d < from) return false;
         if (to && d > to) return false;
         const sum = summaries.get(s.id);
@@ -70,7 +71,7 @@ function History() {
         }
         if (terms.length) {
           const text = index.get(s.id) ?? "";
-          if (!terms.every((tm) => text.includes(tm))) return false;
+          if (!terms.every((tm) => text.includes(tm) || dayHas(d, tm))) return false;
         }
         return true;
       })

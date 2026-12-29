@@ -329,6 +329,7 @@ export default function HistoryDetail() {
       {wheel && (
         <ForfeitWheel
           loser={losers.join(" · ")}
+          team={losers.length > 1 || sum.entrants.some((e) => e.kind === "team")}
           onClose={() => setWheel(false)}
           onResult={(forfeit) => commit((d) => updateSession(d, id, { result: { ...session.result, forfeit } }))}
         />

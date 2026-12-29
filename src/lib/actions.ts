@@ -2,7 +2,7 @@
 // into database writes, so every action is automatically persisted.
 import { BUILTIN_GAMES, DEFAULT_ROUNDS, GAME_KINDS, findGameByName, kindRules, roundsSettings } from "./games";
 import { finalizeSession } from "./scoring";
-import type { DB, Game, GameEvent, GameKind, GameSettings, Group, ID, Mode, Player, Session, SessionResult } from "./types";
+import type { DB, Game, GameEvent, GameKind, GameSettings, Group, ID, Mode, Player, Session, SessionResult, ForfeitPrefs } from "./types";
 
 export const uid = () => crypto.randomUUID();
 /** Unguessable text for links and keys. */
@@ -12,7 +12,7 @@ export const now = () => new Date().toISOString();
 const norm = (s: string | null | undefined) => (s ?? "").trim().toLowerCase();
 
 // --------------------------------------------------------------- games ----
-export function saveProfile(db: DB, input: { name?: string; avatar?: string | null }): DB {
+export function saveProfile(db: DB, input: { name?: string; avatar?: string | null; forfeits?: ForfeitPrefs }): DB {
   const t = now();
   const current = db.profiles[0] ?? { id: uid(), name: "", avatar: null, created_at: t, updated_at: t };
   return { ...db, profiles: [{ ...current, ...input, updated_at: t }] };

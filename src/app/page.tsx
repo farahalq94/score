@@ -9,6 +9,7 @@ import { EVENT_TIME } from "@/components/invites";
 import { LeaderboardList } from "@/components/leaderboard";
 import { SessionCard } from "@/components/session-card";
 import { Avatar, Button, Card, SectionTitle, cx } from "@/components/ui";
+import { SearchBar } from "@/components/search-bar";
 import { gameKind, gameName } from "@/lib/games";
 import { useLookups, usePlus } from "@/lib/hooks";
 import { usePrefs } from "@/lib/store/prefs";
@@ -69,6 +70,7 @@ export default function Dashboard() {
 
   return (
     <div className="flex flex-col gap-10">
+      <SearchBar />
       {/* Hero: one lit object — the overall champion */}
       <section className="relative overflow-hidden rounded-lg bg-surface-200 px-5 py-8 shadow-card sm:px-10 sm:py-12 anim-rise">
         <div className="hero-glow" />

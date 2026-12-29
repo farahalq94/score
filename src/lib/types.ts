@@ -6,11 +6,18 @@ export type Mode = "individual" | "teams";
 export type Engine = "rounds" | "chess";
 
 /** The account owner's own name and photo (one row per account). */
+export interface ForfeitPrefs {
+  /** the account's own forfeits, newest first */
+  mine: string[];
+  /** ids switched off */
+  off: string[];
+}
 export interface Profile {
   id: ID;
   name: string;
   username?: string | null;
   avatar: string | null;
+  forfeits?: ForfeitPrefs | null;
   created_at: string;
   updated_at: string;
 }
