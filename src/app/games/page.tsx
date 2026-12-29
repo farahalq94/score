@@ -108,9 +108,10 @@ export default function GamesPage() {
                     size="sm"
                     variant="ghost"
                     icon={g.archived_at ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
-                    onClick={() =>
-                      commit((d) => saveGame(d, { id: g.id, archived_at: g.archived_at ? null : new Date().toISOString() }))
-                    }
+                    onClick={async () => {
+                      if (!g.archived_at && !(await confirm({ title: t("hideGameQ", { name: gameName(g, lang) }), body: t("hideGameBody"), confirmLabel: t("archiveGame") }))) return;
+                      commit((d) => saveGame(d, { id: g.id, archived_at: g.archived_at ? null : new Date().toISOString() }));
+                    }}
                   >
                     {g.archived_at ? t("restoreGame") : t("archiveGame")}
                   </Button>

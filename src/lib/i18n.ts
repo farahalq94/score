@@ -195,6 +195,8 @@ export const en = {
   builtIn: "Built-in",
   custom: "Custom",
   archiveGame: "Hide game",
+  hideGameQ: "Hide {name}?",
+  hideGameBody: "It won't appear when you start a game. Past scores stay saved, and you can bring it back from the end of this page.",
   restoreGame: "Show game",
   rulesStarter: "Starter rules — set your house rules before playing.",
 
@@ -823,6 +825,8 @@ export const ar: Record<Key, string> = {
   builtIn: "أساسية",
   custom: "مخصصة",
   archiveGame: "إخفاء اللعبة",
+  hideGameQ: "تخفي {name}؟",
+  hideGameBody: "ما راح تطلع لك لما تبدأ لعبة. النتائج القديمة تبقى محفوظة، وتقدر ترجعها من آخر هذي الصفحة.",
   restoreGame: "إظهار اللعبة",
   rulesStarter: "قوانين مبدئية — حدد قوانينكم قبل اللعب.",
 
