@@ -32,4 +32,7 @@ function notes(list: [freq: number, at: number, length: number][], type: Oscilla
 }
 export const fanfare = () =>
   notes([[523, 0, 0.18], [523, 0.16, 0.18], [523, 0.32, 0.18], [698, 0.48, 0.5], [880, 0.62, 0.5], [1047, 0.8, 1.1], [698, 0.8, 1.1]], "triangle", 0.22);
+/** Dice bouncing on a table. */
+export const rattle = () =>
+  notes([0, 0.11, 0.2, 0.34, 0.46, 0.62, 0.82, 1.0].map((at, i) => [i % 2 ? 190 : 260, at, 0.055] as [number, number, number]), "square", 0.1);
 export const buzzer = () => notes([[440, 0, 0.18], [440, 0.25, 0.18], [330, 0.5, 0.6]], "square", 0.1);

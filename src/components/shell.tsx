@@ -5,6 +5,7 @@ import {
   Cloud,
   Dices,
   Ellipsis,
+  Gamepad2,
   HardDrive,
   History,
   House,
@@ -36,7 +37,8 @@ const NAV: { href: string; key: Key; icon: React.ComponentType<{ className?: str
   { href: "/leaderboards", key: "navLeaderboards", icon: ChartNoAxesColumn },
   { href: "/players", key: "navPlayers", icon: User },
   { href: "/groups", key: "navGroups", icon: Users },
-  { href: "/games", key: "navGames", icon: Dices },
+  { href: "/games", key: "navGames", icon: Gamepad2 },
+  { href: "/dice", key: "navDice", icon: Dices },
   { href: "/tournaments", key: "navTournaments", icon: Trophy },
   { href: "/recap", key: "navRecap", icon: Sparkles },
   { href: "/settings", key: "navSettings", icon: Settings },
@@ -159,6 +161,14 @@ function MobileBar() {
       <header className="no-print sticky top-0 z-30 flex items-center justify-between border-b border-divider bg-surface-100/85 px-4 py-2.5 backdrop-blur-lg lg:hidden">
         <Logo />
         <div className="flex items-center gap-1">
+          <Link
+            href="/dice"
+            aria-label={t("navDice")}
+            aria-current={isActive(path, "/dice") ? "page" : undefined}
+            className={cx("flex size-11 items-center justify-center rounded-md", isActive(path, "/dice") ? "bg-brand-soft text-brand" : "hover:bg-surface-300")}
+          >
+            <Dices className="size-6" strokeWidth={1.8} />
+          </Link>
           <ProfileLink compact />
           <button
             type="button"
