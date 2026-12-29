@@ -29,6 +29,7 @@ import { supabase } from "@/lib/store/adapters";
 import { usePrefs } from "@/lib/store/prefs";
 import { supabaseConfigured, useStore } from "@/lib/store/store";
 import type { Key } from "@/lib/i18n";
+import { AuthScene } from "./auth-scene";
 import { Celebration } from "./celebration";
 import { ProfileForm } from "./profile-form";
 import { Avatar, Button, ConfirmProvider, EmptyState, Field, Input, Loader, Modal, cx } from "./ui";
@@ -257,24 +258,18 @@ function Toasts() {
 
 function AuthFrame({ title, sub, onSubmit, children }: { title: string; sub: string; onSubmit: () => Promise<void>; children: React.ReactNode }) {
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden p-6">
-      <div className="hero-glow" />
+    <AuthScene logo={<Logo />} footer={<PrefToggles />}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void onSubmit();
         }}
-        className="glass relative w-full max-w-sm rounded-lg p-6 sm:p-8 anim-rise"
       >
-        <Logo />
-        <h1 className="t-h1 mt-8">{title}</h1>
-        <p className="text-ink-muted mb-6">{sub}</p>
+        <h1 className="t-h1">{title}</h1>
+        <p className="mb-5 text-ink-muted">{sub}</p>
         <div className="flex flex-col gap-4">{children}</div>
-        <div className="mt-4 border-t border-divider pt-4">
-          <PrefToggles />
-        </div>
       </form>
-    </div>
+    </AuthScene>
   );
 }
 
