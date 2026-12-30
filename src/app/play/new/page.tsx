@@ -3,6 +3,7 @@
 import { ArrowLeft, ArrowRight, Check, Crown, Plus, Search, Shuffle, Users, X } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AgreedForfeit } from "@/components/forfeit";
+import { forfeitAbout } from "@/lib/ai-forfeits";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { GameEmblem, GroupBadge, KindPicker, PlusTag } from "@/components/bits";
 import { AddFriend } from "@/components/friends";
@@ -435,7 +436,7 @@ function Wizard() {
               </div>
             </Card>
             {/* no link away from here: it would lose the choices made so far */}
-            <AgreedForfeit value={forfeit} team={!isChess && mode === "teams"} canEdit={false} onChange={setForfeit} />
+            <AgreedForfeit value={forfeit} team={!isChess && mode === "teams"} about={game && forfeitAbout(game)} canEdit={false} onChange={setForfeit} />
             <Field label={`${t("date")} · ${t("time")}`}>
               {(id) => <Input id={id} type="datetime-local" value={startedAt} onChange={(e) => setStartedAt(e.target.value)} />}
             </Field>

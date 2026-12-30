@@ -1,8 +1,9 @@
 "use client";
 
-import { Pencil, Plus, Shuffle, X } from "lucide-react";
-import { useState } from "react";
+import { Pencil, Plus, Shuffle, Sparkles, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { saveProfile } from "@/lib/actions";
+import { aiForfeits, askForIdeas, keptIdeas, type ForfeitAbout, type Idea } from "@/lib/ai-forfeits";
 import { MAX_FORFEITS, NO_FORFEITS, draw, forfeits, forfeitsFor, myForfeit } from "@/lib/forfeits";
 import { nameKey } from "@/lib/games";
 import { usePrefs } from "@/lib/store/prefs";
@@ -62,13 +63,57 @@ export function AddForfeit({ onAdd }: { onAdd: (text: string) => void }) {
   );
 }
 
+/** Ideas the AI wrote for this game. "off" means the ready-made ones are used instead. */
+function useIdeas(about: ForfeitAbout | undefined, team: boolean) {
+  const [ideas, setIdeas] = useState<Idea[] | undefined>(() => keptIdeas(about, team));
+  const [state, setState] = useState<"loading" | "ready" | "failed" | "off">(!aiForfeits ? "off" : ideas ? "ready" : "loading");
+  const seen = useRef<Idea[]>(ideas ?? []);
+  const turn = useRef(0);
+  const ask = async () => {
+    const mine = ++turn.current;
+    const next = await askForIdeas(about, team, seen.current.slice(-40).map((i) => i.en));
+    if (mine !== turn.current) return; // closed, or the ready-made ones were chosen meanwhile
+    if (next) {
+      seen.current.push(...next);
+      setIdeas(next);
+    }
+    setState(next ? "ready" : "failed");
+  };
+  useEffect(() => {
+    const latest = turn;
+    if (state === "loading") void ask();
+    return () => {
+      latest.current++;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the wheel opens
+  }, []);
+  return {
+    ideas: state === "ready" ? ideas : undefined,
+    state,
+    more: () => {
+      setState("loading");
+      void ask();
+    },
+    skip: () => {
+      turn.current++;
+      setState("off");
+    },
+  };
+}
+
 /** الحكم — the loser spins the wheel, or everyone picks one from the list. */
-export function ForfeitWheel({ loser, team, canEdit = true, onResult, onClose }: { loser?: string; team: boolean; canEdit?: boolean; onResult?: (forfeit: string) => void; onClose: () => void }) {
-  const { t } = usePrefs();
+export function ForfeitWheel({ loser, team, about, canEdit = true, onResult, onClose }: { loser?: string; team: boolean; about?: ForfeitAbout; canEdit?: boolean; onResult?: (forfeit: string) => void; onClose: () => void }) {
+  const { t, lang } = usePrefs();
   const { list, add, full } = useForfeits();
-  const pool = forfeitsFor(list, team);
+  const { ideas, state, more, skip } = useIdeas(about, team);
+  const ready = forfeitsFor(list, team);
+  const mine = ready.filter((f) => f.kind === "mine");
   const [view, setView] = useState<"spin" | "pick">("spin");
-  const [shown, setShown] = useState(() => draw(pool));
+  const [mixed, setMixed] = useState(() => draw(ready));
+  const [ownTwo] = useState(() => draw(mine, 2)); // the group's own ones get a turn too
+  const fresh = ideas?.map((i) => ({ id: `ai:${i.en}`, text: i[lang] }));
+  const pool = fresh ? [...fresh, ...mine] : ready;
+  const shown = fresh ? [...fresh, ...ownTwo] : mixed;
   const [result, setResult] = useState<string | null>(null);
   const settle = (text: string) => {
     setResult(text);
@@ -90,7 +135,18 @@ export function ForfeitWheel({ loser, team, canEdit = true, onResult, onClose }:
         <p aria-live="polite" className="min-h-8 text-center t-h2 [overflow-wrap:anywhere]">
           {result && (loser ? `${loser}: ${result}` : result)}
         </p>
-        {view === "pick" ? (
+        {state === "failed" && <p className="text-center t-caption text-ink-muted">{t("ideasFailed")}</p>}
+        {state === "loading" ? (
+          <div className="flex min-h-72 flex-col items-center justify-center gap-5 text-center">
+            <Sparkles aria-hidden className="size-10 animate-pulse text-accent" />
+            <p role="status" className="t-label">
+              {t("ideasLoading")}
+            </p>
+            <Button size="sm" variant="ghost" onClick={skip}>
+              {t("useReadyMade")}
+            </Button>
+          </div>
+        ) : view === "pick" ? (
           <>
             {!full && (
               <AddForfeit
@@ -118,14 +174,27 @@ export function ForfeitWheel({ loser, team, canEdit = true, onResult, onClose }:
         ) : shown.length > 1 ? (
           <>
             <Wheel key={shown.map((f) => f.id).join()} options={shown.map((f) => f.text)} label={t("spin")} onResult={(i) => settle(shown[i].text)} />
-            {pool.length > shown.length && (
-              <Button size="sm" variant="ghost" className="self-center" icon={<Shuffle className="size-4" />} onClick={() => setShown(draw(pool))}>
+            {!fresh && pool.length > shown.length && (
+              <Button size="sm" variant="ghost" className="self-center" icon={<Shuffle className="size-4" />} onClick={() => setMixed(draw(ready))}>
                 {t("mixForfeits")}
               </Button>
             )}
           </>
         ) : (
           <p className="text-center text-ink-muted">{t("fewForfeits")}</p>
+        )}
+        {aiForfeits && state !== "loading" && (
+          <Button
+            size="sm"
+            className="self-center"
+            icon={<Sparkles className="size-4" />}
+            onClick={() => {
+              setResult(null);
+              more();
+            }}
+          >
+            {t("newIdeas")}
+          </Button>
         )}
         {canEdit && (
           <Button size="sm" variant="ghost" className="self-center" icon={<Pencil className="size-4" />} href="/forfeits">
@@ -138,7 +207,7 @@ export function ForfeitWheel({ loser, team, canEdit = true, onResult, onClose }:
 }
 
 /** The forfeit everyone agrees on before or during a game. */
-export function AgreedForfeit({ value, team, canEdit, onChange }: { value?: string; team: boolean; canEdit?: boolean; onChange: (forfeit: string | undefined) => void }) {
+export function AgreedForfeit({ value, team, about, canEdit, onChange }: { value?: string; team: boolean; about?: ForfeitAbout; canEdit?: boolean; onChange: (forfeit: string | undefined) => void }) {
   const { t } = usePrefs();
   const [open, setOpen] = useState(false);
   return (
@@ -158,7 +227,7 @@ export function AgreedForfeit({ value, team, canEdit, onChange }: { value?: stri
           <X className="size-4" />
         </IconButton>
       )}
-      {open && <ForfeitWheel team={team} canEdit={canEdit} onResult={onChange} onClose={() => setOpen(false)} />}
+      {open && <ForfeitWheel team={team} about={about} canEdit={canEdit} onResult={onChange} onClose={() => setOpen(false)} />}
     </Card>
   );
 }

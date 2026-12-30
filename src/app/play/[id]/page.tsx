@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { useParams } from "next/navigation";
 import { GameEmblem, GameTitle } from "@/components/bits";
 import { AgreedForfeit } from "@/components/forfeit";
+import { forfeitAbout } from "@/lib/ai-forfeits";
 import { ChessPlay } from "@/components/play/chess-play";
 import { LiveShare } from "@/components/live";
 import { PlayTools } from "@/components/play/tools";
@@ -65,6 +66,7 @@ export default function PlayPage() {
         <AgreedForfeit
           value={session.result.forfeit}
           team={session.mode === "teams"}
+          about={forfeitAbout(game)}
           onChange={(forfeit) =>
             commit((d) => updateSession(d, session.id, { result: { ...d.sessions.find((s) => s.id === session.id)?.result, forfeit } }))
           }

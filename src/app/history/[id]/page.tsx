@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useMemo, useRef, useState } from "react";
 import { GameEmblem, GameTitle } from "@/components/bits";
 import { ForfeitWheel } from "@/components/forfeit";
+import { forfeitAbout } from "@/lib/ai-forfeits";
 import { NightPhoto } from "@/components/night-photo";
 import { ShareCard } from "@/components/share-card";
 import { Avatar, Button, Card, DemoTag, EmptyState, Field, Input, OutcomeBadge, RankBadge, SectionTitle, Textarea, cx, useConfirm } from "@/components/ui";
@@ -327,6 +328,7 @@ export default function HistoryDetail() {
         <ForfeitWheel
           loser={losers.join(" · ")}
           team={losers.length > 1 || sum.entrants.some((e) => e.kind === "team")}
+          about={forfeitAbout(game, session, sum)}
           onClose={() => setWheel(false)}
           onResult={(forfeit) => commit((d) => updateSession(d, id, { result: { ...session.result, forfeit } }))}
         />

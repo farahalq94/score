@@ -68,6 +68,20 @@ checked with Tap again (`recoverPayments` in `src/lib/store/account.ts`).
 Deploy the function with JWT verification off: it checks the signed-in user
 itself, and Tap's webhook has no user.
 
+### Forfeits written by AI
+
+When someone opens the forfeit wheel, the Edge Function
+`supabase/functions/forfeits` asks an AI model (through OpenRouter) for ideas that
+fit the game, in English and Kuwaiti Arabic. It is sent the game's name and type,
+whether a player or a team lost, and how close it was: never names, photos or
+notes. It needs one secret, `OPENROUTER_API_KEY`, and credit on that account.
+Deploy it with JWT verification off; it checks the signed-in user itself. Each
+person can ask 40 times a day, and everyone together 1,000.
+
+In local mode, or if the AI doesn't answer, the ready-made forfeits in
+`src/lib/forfeits.ts` are used. The prompt is in `prompt.ts`; the model is set in
+`index.ts`.
+
 ## What's inside
 
 | Area | Where |
