@@ -36,6 +36,8 @@ const RACE_NOTE =
   "Each round is one board: give the winner 1 point. Most points wins when you finish. Want points for second place too? Add them in the same round.";
 
 const PADEL_NOTE = "Each round is one set: give the side that won it 1 point. Most sets wins when you finish.";
+const FOOTBALL_NOTE = "Add each goal as it goes in: 1 point to the team that scored. Most goals wins; level at the end is a draw.";
+const BOWLING_NOTE = "Each round is one full game: enter every player's final score from the screen. Highest total wins when you finish.";
 const CHARADES_NOTE = "Give a team 1 point for each word it guesses. Use the timer for each turn.";
 const CARROM_NOTE = "Each round is one board: enter the points its winner earned. To play up to a target, set it in the rules.";
 
@@ -192,6 +194,24 @@ export const BUILTIN_GAMES: BuiltIn[] = [
     sort: 14,
     settings: { ...DEFAULT_ROUNDS, quickScores: [1, 5, 10, 20, 50], rulesNote: CARD_NOTE },
   },
+  {
+    key: "football",
+    name_en: "Football",
+    name_ar: "كرة قدم",
+    engine: "rounds",
+    icon: "football",
+    sort: 15,
+    settings: { ...DEFAULT_ROUNDS, modes: ["teams"], defaultMode: "teams", maxPlayers: 22, quickScores: [1], allowNegative: false, rulesNote: FOOTBALL_NOTE },
+  },
+  {
+    key: "bowling",
+    name_en: "Bowling",
+    name_ar: "بولينج",
+    engine: "rounds",
+    icon: "bowling",
+    sort: 16,
+    settings: { ...DEFAULT_ROUNDS, maxPlayers: 12, quickScores: [1, 5, 10, 50, 100], allowNegative: false, rulesNote: BOWLING_NOTE },
+  },
 ];
 
 export const isRounds = (s: unknown): s is RoundsSettings =>
@@ -222,7 +242,7 @@ export const GAME_KINDS: Record<GameKind, { icon: string; preset: Partial<Rounds
 };
 export const KIND_KEYS = Object.keys(GAME_KINDS) as GameKind[];
 
-const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board", jackaroo: "board", carrom: "board", monopoly: "board", charades: "party", padel: "sports", flash: "cards" };
+const BUILTIN_KIND: Record<string, GameKind> = { dominoes: "board", chess: "board", hand: "cards", hand_rusi: "cards", koot: "cards", uno: "cards", ludo: "board", snakes_ladders: "board", jackaroo: "board", carrom: "board", monopoly: "board", charades: "party", padel: "sports", flash: "cards", football: "sports", bowling: "sports" };
 
 export function gameKind(g: Pick<Game, "key" | "engine" | "settings"> | undefined): GameKind {
   if (!g) return "other";
@@ -252,6 +272,8 @@ export const findGameByName = (games: Game[], name: string, exceptId?: string) =
 /** Arabic for the notes that ship with built-in games; notes people write are shown as written. */
 const NOTE_AR: Record<string, string> = {
   [PADEL_NOTE]: "كل جولة مجموعة وحدة (سِت): عط الفريق الفايز فيها نقطة. الأكثر فوزاً بالمجموعات يفوز لما تخلصون.",
+  [FOOTBALL_NOTE]: "سجلوا كل قول أول ما يصير: نقطة للفريق اللي سجل. الأكثر أهداف يفوز، وإذا تساويتوا تعادل.",
+  [BOWLING_NOTE]: "كل جولة لعبة كاملة: اكتبوا نتيجة كل لاعب النهائية من الشاشة. أعلى مجموع يفوز لما تخلصون.",
   [CHARADES_NOTE]: "عط الفريق نقطة على كل كلمة يعرفها. استخدم المؤقت لكل دور.",
   [CARROM_NOTE]: "كل جولة لعبة وحدة: اكتب النقاط اللي كسبها الفايز. تلعبون لين رقم معين؟ حطه في القوانين.",
   [RACE_NOTE]: "كل جولة لعبة كاملة: عط الفايز نقطة وحدة، والأكثر نقاط يفوز لما تخلصون. تبون نقاط للمركز الثاني؟ أضفوها بنفس الجولة.",

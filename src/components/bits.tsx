@@ -134,6 +134,31 @@ function PadelRacket({ className }: { className?: string }) {
   );
 }
 
+/** A football with its panels. */
+function Football({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <circle cx="12" cy="12" r="9.4" />
+      <path d="M12 8l3.9 2.8-1.5 4.6H9.6l-1.5-4.6z" fill="currentColor" />
+      <path d="M12 8V2.8M15.9 10.8l4.9-1.6M14.4 15.4l3 4.1M9.6 15.4l-3 4.1M8.1 10.8L3.2 9.2" />
+    </svg>
+  );
+}
+
+/** A bowling pin and its ball. */
+function Bowling({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M0-14c2.6 0 4.2 2 4 4.6-.2 2.6-1.4 4-1.2 6.4.3 3.4 3.7 5.6 3.7 10.4 0 3-1 5.2-2.3 6.6h-8.4c-1.3-1.4-2.3-3.6-2.3-6.6 0-4.8 3.4-7 3.7-10.4.2-2.4-1-3.8-1.2-6.4-.2-2.6 1.4-4.6 4-4.6z" transform="translate(7 12) scale(0.68)" strokeWidth="2.35" />
+      <path d="M5 8.2h4" />
+      <circle cx="17" cy="16" r="5.2" />
+      {[[15.6, 14], [18, 13.6], [17.2, 16]].map(([x, y]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r="0.9" fill="currentColor" stroke="none" />
+      ))}
+    </svg>
+  );
+}
+
 export function GameIcon({ icon, className }: { icon: string; className?: string }) {
   const cls = className?.includes("size-") ? className : cx("size-6", className);
   switch (icon) {
@@ -153,6 +178,10 @@ export function GameIcon({ icon, className }: { icon: string; className?: string
       return <CarromBoard className={cls} />;
     case "padel":
       return <PadelRacket className={cls} />;
+    case "football":
+      return <Football className={cls} />;
+    case "bowling":
+      return <Bowling className={cls} />;
     case "city":
       return <Building2 className={cls} strokeWidth={1.6} />;
     case "masks":
@@ -274,7 +303,7 @@ export function GameTile3D({
   );
 }
 
-export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "marbles", "carrom", "city", "masks", "padel", "bolt", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
+export const GAME_ICONS = ["dominoes", "chess", "cards", "spade", "fan", "ludo", "snakes", "marbles", "carrom", "city", "masks", "padel", "football", "bowling", "bolt", "diamond", "heart", "dice", "target", "trophy", "crown", "question", "party", "ball", "gamepad", "star"];
 
 export function GameName({ game, className }: { game: Game | undefined; className?: string }) {
   const { lang } = usePrefs();

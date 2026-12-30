@@ -245,7 +245,7 @@ function Wizard() {
 
         {step === "teams" && rules && (
           <section className="flex flex-col gap-5">
-            <h2 className="t-h2">{t("allowedModes")}</h2>
+            <h2 className="t-h2">{t(rules.modes.length > 1 ? "allowedModes" : "teamsMode")}</h2>
             {rules.modes.length > 1 && (
               <Segmented
                 value={mode}

@@ -42,6 +42,8 @@ const fan = (left: SuitName, right: SuitName, top: SuitName, side: string, main:
   </>
 );
 
+const PIN = "M0-14c2.6 0 4.2 2 4 4.6-.2 2.6-1.4 4-1.2 6.4.3 3.4 3.7 5.6 3.7 10.4 0 3-1 5.2-2.3 6.6h-8.4c-1.3-1.4-2.3-3.6-2.3-6.6 0-4.8 3.4-7 3.7-10.4.2-2.4-1-3.8-1.2-6.4-.2-2.6 1.4-4.6 4-4.6z";
+
 const ART: Record<string, { bg: string; art: ReactNode }> = {
   dominoes: {
     bg: "#12a08f",
@@ -201,6 +203,35 @@ const ART: Record<string, { bg: string; art: ReactNode }> = {
         <circle cx="37" cy="13" r="6" fill="#d9ef4a" stroke={INK} strokeWidth="1.8" />
         <path d="M32.5 10.5c3 .3 5.5 3 5.3 8" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" />
       </>
+    ),
+  },
+  football: {
+    bg: "#45b649",
+    art: (
+      <g stroke={INK} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M6 36V9h36v27" fill="none" strokeWidth="5.6" />
+        <path d="M13 11v22M20 11v22M27 11v22M34 11v22M8 17h32M8 24h32M8 31h32" stroke={CREAM} strokeWidth="1.2" opacity="0.75" />
+        <path d="M6 36V9h36v27" fill="none" stroke={CREAM} strokeWidth="2.6" />
+        <circle cx="24" cy="30" r="12.5" fill={CREAM} />
+        <path d="M24 24.4l5.4 3.9-2.1 6.3h-6.6l-2.1-6.3z" fill={INK} />
+        <path d="M24 24.4v-6.6M29.4 28.3l6.2-2M27.3 34.6l3.8 5.2M20.7 34.6l-3.8 5.2M18.6 28.3l-6.2-2" fill="none" />
+      </g>
+    ),
+  },
+  bowling: {
+    bg: "#7a4fd0",
+    art: (
+      <g stroke={INK} strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
+        {([[33, 20, 14], [17, 20, -10]] as const).map(([x, y, r]) => (
+          <g key={x} transform={`translate(${x} ${y}) rotate(${r})`}>
+            <path d={PIN} fill={CREAM} />
+            <path d="M-2.4-5.6h4.8M-2.1-2.6h4.2" stroke={RED} strokeWidth="1.9" strokeLinecap="butt" />
+          </g>
+        ))}
+        <circle cx="25" cy="32.5" r="10.5" fill={BLUE} />
+        <path d="M17.8 32c.2-2.6 1.5-4.6 3.6-5.6" fill="none" stroke="#fff" strokeWidth="2" />
+        <g stroke="none">{dots([[25.5, 27.6], [30, 28.6], [27, 32.4]], 1.6, INK)}</g>
+      </g>
     ),
   },
   bolt: {
